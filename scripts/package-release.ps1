@@ -32,8 +32,14 @@ $dist = Join-Path $root 'dist'
 foreach ($name in @('index.html', 'index.self-extract.html', 'dependency-manifest.json', 'self-extract-manifest.json')) {
   Copy-Item -LiteralPath (Join-Path $dist $name) -Destination $packageDirectory
 }
-foreach ($name in @('README.md', 'README.ja.md', 'README-FIRST.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'dependencies.json')) {
+foreach ($name in @('README.md', 'README.ja.md', 'README-FIRST.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'VERIFY_OFFLINE.md', 'dependencies.json')) {
   Copy-Item -LiteralPath (Join-Path $root $name) -Destination $packageDirectory
+}
+
+$packageAssets = Join-Path $packageDirectory 'assets'
+$null = New-Item -ItemType Directory -Path $packageAssets -Force
+foreach ($name in @('screenshot.png', 'screenshot-en.png')) {
+  Copy-Item -LiteralPath (Join-Path $root "assets/$name") -Destination $packageAssets
 }
 
 $readable = Join-Path $OutputDirectory "$prefix.html"
@@ -54,7 +60,7 @@ if ($env:GITHUB_RUN_ID) {
 }
 $metadata | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $packageDirectory 'RELEASE.json') -Encoding utf8
 $packageFiles = (Get-ChildItem -LiteralPath $packageDirectory -File).FullName
-Compress-Archive -LiteralPath $packageFiles -DestinationPath $archive -Force
+Compress-Archive -LiteralPath ($packageFiles + $packageAssets) -DestinationPath $archive -Force
 $checksums = foreach ($file in @($readable, $selfExtract, $archive)) {
   $hash = Get-Sha256Hex $file
   "$hash  $([IO.Path]::GetFileName($file))"

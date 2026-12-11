@@ -24,11 +24,13 @@ function harness(mobile=false,withOptimization=false){
  const scrollSpy=html.split('\n').find(x=>x.includes('function syncJourneyFromScroll('));if(scrollSpy)vm.runInContext(scrollSpy.trim(),ctx);
  return{ctx,node,body,panels,tabs,journey,scrolls,fireScroll(){listeners.get('scroll')?.();while(frames.length)frames.shift()()}};
 }
-test('requested Japanese heading and lead survive translation initialization',()=>{
+test('a short bilingual lead replaces the visual hero title and duplicate guide',()=>{
  const end=html.indexOf('      const $=');
- const ctx=vm.createContext({});vm.runInContext(html.slice(html.indexOf('      const translations='),end)+';globalThis.copy=translations.ja',ctx);
- assert.equal(ctx.copy.introTitle,'画像を1つの持ち運べるHTMLアルバムに');
- assert.equal(ctx.copy.lead,'複数画像をビューアごと1つの自己完結HTMLにまとめます');
+ const ctx=vm.createContext({});vm.runInContext(html.slice(html.indexOf('      const translations='),end)+';globalThis.copy=translations',ctx);
+ assert.equal(ctx.copy.ja.lead,'写真を1つのHTMLにまとめられます。');
+ assert.equal(ctx.copy.en.lead,'Save your photos in one HTML file.');
+ assert.match(html,/<h1 class="sr-only" id="heroTitle">OneFile Album<\/h1>/);
+ assert.doesNotMatch(html,/class="first-use-guide"|data-i18n="brandMeta"|data-i18n="exportFinishHelp"/);
 });
 test('desktop navigation selects exactly one work panel and exposes current step',()=>{
  const h=harness();h.ctx.navigateToPhase('export');

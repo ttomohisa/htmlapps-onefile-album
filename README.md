@@ -6,7 +6,7 @@
 
 [日本語版 README](README.ja.md)
 
-A privacy-focused, single-HTML app that packages multiple local images together with a responsive viewer into **one self-contained HTML album**.
+Save your photos in one HTML file. Open the album in a browser, even offline.
 
 ## 🚀 Live demo
 
@@ -16,6 +16,8 @@ GitHub Pages serves the initial application HTML. After it loads, image reading,
 
 [![OneFile Album screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-onefile-album/)
 
+The editor version and UTC build time are under **How to use & notes → About this app**, along with the MIT license. The desktop footer shows the version, license and GitHub link; the footer is hidden on phones.
+
 ## Features
 
 - Verify imported photos with thumbnails and filenames. Saved albums use Play, Fullscreen and More controls. Zoom with the toolbar slider, Ctrl + scroll over the image, or pinch on a touch screen. On a computer, drag the divider to resize the thumbnail panel.
@@ -23,12 +25,12 @@ GitHub Pages serves the initial application HTML. After it loads, image reading,
 - A quieter light editor with clearer text, visible keyboard focus, and larger mobile actions.
 
 - **Turn many images into one portable album** — Package JPEG / PNG / WebP images together with the viewer into one HTML file that can be opened directly later.
-- **Keep originals or make the album lighter** — Preserve the source image bytes, or resize and re-encode them to WebP with a clear BEFORE → AFTER size comparison.
+- **Keep originals or make the album lighter** — Preserve the source image bytes, or resize and re-encode them to WebP with a clear Original → Optimized size comparison.
 - **Organize without breaking your flow** — Sort by file name or EXIF capture time, reorder by drag and drop, move multiple selected images together, and change the card size when needed.
 - **Add structure and context** — Insert chapter dividers, collapse large chapters while editing, and attach comments to individual images.
 - **Re-edit saved albums** — Open a previously generated OneFile Album HTML, restore its embedded images and editing metadata, then revise and create a new file.
 - **Preview before creating the file** — Open the same generated viewer in a final preview before saving the album.
-- **A viewer that travels with the images** — Thumbnails, previous / next navigation, swipe, pinch zoom, fullscreen, slideshow, search, viewer settings, and extraction of the current embedded image are all included. Generated albums use a standard **info (i) toolbar button** for provenance/help, including the Browser Kitty (OneFile Album) editor link, re-edit instructions, offline/sharing notes, and the HTML creation time.
+- **A viewer that travels with the images** — Thumbnails, previous / next navigation, swipe, pinch zoom, fullscreen, slideshow, search, viewer settings, and extraction of the current embedded image are all included. **More → About this album** shows the editor link, re-edit instructions, and the creation time.
 - **Private, single-HTML operation** — No runtime network requests, no account, Japanese / English UI, and no server required for the generated album.
 
 ## Quick start
@@ -39,8 +41,8 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-onefile-album/). No in
 
 ### Use the download file
 
-1. Download `dist/index.html` from this repository.
-2. Open it in a current Chromium-based browser, Firefox, or Safari.
+1. Download the standalone HTML from the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-onefile-album/releases/latest), or unzip the release ZIP and open `index.html`.
+2. Use a current Chromium-based browser, Firefox, or Safari.
 3. Add your images and create the album.
 
 The application itself and the generated album both work directly from `file://`; a local web server is not required.
@@ -200,23 +202,23 @@ The current `dependencies.json` contains no runtime third-party libraries, so On
 
 The generated application and generated albums use a Content Security Policy containing `connect-src 'none'`. Selected image data stays in browser memory and is not uploaded by the application.
 
-The GitHub Pages version requires the initial HTML request to load the app, but image processing and album creation are local. For use with the network completely disconnected, open `dist/index.html` locally.
+The GitHub Pages version requires the initial HTML request to load the app, but image processing and album creation are local. For use with the network completely disconnected, open the downloaded HTML locally.
 
 Saved viewer preferences may use browser-local storage when available, but source image bytes are not persisted there by the editor.
 
 ## Limitations
 
-- Input formats in v1.0.2 are JPEG / PNG / WebP.
+- Input formats are JPEG / PNG / WebP.
 - HEIC / HEIF is not supported.
 - Animated images may be treated as still images when WebP optimization is used.
-- WebP optimization re-encodes the image and does not preserve original EXIF / GPS metadata.
+- WebP conversion does not carry over the source EXIF / GPS metadata. Images kept as originals, including images the browser could not convert, retain their metadata.
 - Extremely large image dimensions can exceed browser Canvas or device-memory limits. The app retries safer decode / scaled paths where possible, but every image cannot be guaranteed to convert on every device.
 - Very large generated HTML files may be slow to open or difficult to share on memory-constrained phones.
 - For very large photo archives, multiple smaller albums are usually more practical than one enormous HTML file.
 
 ## Dependencies
 
-OneFile Album v1.0.2 has **no bundled third-party runtime library dependency**. Browser APIs and system fonts are used directly.
+OneFile Album has **no bundled third-party runtime library dependency**. Browser APIs and system fonts are used directly.
 
 Drag and drop is implemented with Pointer Events and does not require a drag library. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for repository policy and notices.
 

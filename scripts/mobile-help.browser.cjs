@@ -10,7 +10,7 @@ const buildSelector = '#buildInfoDetails';
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
   fs.mkdirSync(results, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {});
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'onefile-album.html']) {
       for (const language of ['ja', 'en']) {
@@ -27,25 +27,53 @@ async function main() {
             await page.locator('#helpButton').waitFor();
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.ok(await page.locator('.local-badge').evaluate(el => {
-              const box = el.getBoundingClientRect();
-              const range = document.createRange();
-              range.selectNodeContents(el.querySelector('[data-i18n="localBadge"]'));
-              return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1
-                && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
-            }), label + ': badge text fits');
+            const badge = page.locator('.local-badge');
+            assert.equal(await badge.isVisible(), width > 680, label + ': local badge is desktop-only');
+            assert.equal(await page.locator('#heroTitle').innerText(), 'OneFile Album', label);
+            assert.equal(await page.locator('#heroTitle').evaluate(el => el.getBoundingClientRect().width), 1, label);
+            assert.equal(await page.locator('[data-i18n="lead"]').innerText(),
+              language === 'ja' ? '写真を1つのHTMLにまとめられます。' : 'Save your photos in one HTML file.', label);
+            assert.equal(await page.locator('#dropTitle').isVisible(), width > 680, label + ': drag hint is desktop-only');
+            assert.equal(await page.locator('.mobile-drop-title').isVisible(), width <= 680, label);
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 680, label);
+            assert.equal(await page.locator('#versionBadge').count(), 0, label);
+            const footer = page.locator('body>footer');
+            assert.equal(await footer.isVisible(), width > 680, label);
+            assert.equal(await footer.locator('a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-onefile-album');
+            const version = require('../app.config.json').version;
+            assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + version, label);
+            assert.match(await footer.textContent(), /MIT License/, label);
             assert.equal(await page.locator('.mobile-tabbar').isVisible(), width <= 680, label + ': functional navigation preserved');
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
+
+            if (width === 360) {
+              for (const step of ['optimize','arrange','album','export']) {
+                await page.locator(`[data-mobile-tab="${step}"]`).click();
+                const panel = page.locator(`[data-mobile-page-panel="${step}"]`);
+                await page.locator('#compactPickerNote').waitFor();
+                assert.equal(await panel.isHidden(), true, label + ': no empty controls for ' + step);
+                assert.ok(await page.locator('#dropzone').isVisible(), label + ': native photo picker remains');
+                assert.ok(await page.locator('#openAlbumButton').isVisible(), label + ': saved HTML picker remains');
+                await page.waitForFunction(() => document.querySelector('#addPanel').getBoundingClientRect().height < 145);
+                assert.equal(await page.locator('#openAlbumLabel').evaluate(el => {
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  return range.getClientRects().length;
+                }), 1, label + ': saved HTML label stays on one line');
+              }
+              await page.locator('[data-mobile-tab="add"]').click();
+              assert.ok(await page.locator('#compactPickerNote').isHidden(), label + ': Add keeps full picker');
+            }
 
             await page.locator('#helpButton').click();
             const body = page.locator('#helpDialog .dialog-body');
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');
             assert.equal(await page.locator(buildSelector).count(), 1, label);
-            assert.equal(await page.locator(buildSelector).isVisible(), width > 680, label);
-            for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) assert.equal(await page.locator('#' + id).count(), 1, label);
+            const about = page.locator(buildSelector);
+            assert.ok(await about.isVisible(), label + ': app information is reachable on all widths');
+            assert.equal(await about.locator('[data-i18n="buildInfo"]').textContent(), language === 'ja' ? 'アプリ情報' : 'About this app', label);
+            for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) assert.equal(await page.locator('#' + id).count(), 1, label);
 
             const limitsSummary = body.locator('summary[data-i18n="helpLimitsTitle"]');
             const limits = limitsSummary.locator('..');
@@ -53,16 +81,19 @@ async function main() {
             await limitsSummary.click();
             assert.equal(await limits.getAttribute('open'), '', label + ': limits expand');
 
-            if (width > 680) {
-              const summary = page.locator(buildSelector).locator('summary');
-              await summary.focus();
-              await page.keyboard.press('Enter');
-              assert.equal(await page.locator(buildSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
-              assert.notEqual(await page.locator('#builtAt').innerText(), '—', label);
-            }
+            const summary = about.locator(':scope > summary');
+            await summary.focus();
+            await page.keyboard.press('Enter');
+            assert.equal(await about.getAttribute('open'), '', label);
+            assert.equal(await page.locator('#buildVersion').innerText(), version, label);
+            assert.match(await page.locator('#builtAt').innerText(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
+            assert.match(await about.locator('.about-list').innerText(), /MIT License/, label);
+            const license = about.locator('.license-details');
+            await license.locator('summary').click();
+            assert.equal(await license.getAttribute('open'), '', label);
+            const finalItem = page.locator('#appLicenseText');
+            assert.equal((await finalItem.textContent()).trim(), fs.readFileSync(path.resolve(__dirname, '../LICENSE'), 'utf8').replace(/\r\n/g, '\n').trim(), label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator(width <= 680 ? '[data-i18n="helpGeneration"]' : '#dependencyCount');
             const finalBox = await finalItem.evaluate(el => {
               const text = el.firstChild, range = document.createRange();
               range.setStart(text, text.textContent.length - 1); range.setEnd(text, text.textContent.length);
@@ -92,6 +123,26 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
+            if (width === 360) {
+              await page.locator('[data-mobile-tab="optimize"]').click();
+              const png = await page.evaluate(() => {
+                const c = document.createElement('canvas'); c.width = 96; c.height = 64;
+                return c.toDataURL('image/png').split(',')[1];
+              });
+              await page.setInputFiles('#fileInput', { name:'size-check.png', mimeType:'image/png', buffer:Buffer.from(png, 'base64') });
+              await page.locator('#goArrangeButton:enabled').waitFor();
+              assert.equal(await page.locator('body').getAttribute('data-mobile-page'), 'optimize');
+              await page.locator('input[name="processingMode"][value="webp"]').check();
+              const pending = language === 'ja' ? '未実行' : 'Not run yet';
+              assert.equal(await page.locator('#webpTotal').innerText(), pending, label + ': do not show stale original bytes as optimized');
+              assert.equal(await page.locator('#summaryOutputLabel').innerText(), language === 'ja' ? '軽量化後' : 'Optimized', label);
+              assert.doesNotMatch(await page.locator('.summary-comparison').innerText(), /BEFORE|AFTER/, label);
+              await page.locator('#convertButton').click();
+              await page.waitForFunction(() => /[0-9]/.test(document.querySelector('#webpTotal').textContent));
+              await page.locator('#quality').press('ArrowLeft');
+              assert.equal(await page.locator('#webpTotal').innerText(), pending, label + ': settings require a fresh result');
+            }
+
             // Original synthetic canvas image only; no private file or external request.
             if (language === 'en' && width === 1360 && file.startsWith('dist/')) {
               const png = await page.evaluate(() => {
@@ -109,6 +160,10 @@ async function main() {
               await page.locator('#goExportStepButton').click();
               await page.locator('#outputFilename').fill('mobile-help-album');
               await page.locator('#outputFilename').blur();
+              await page.locator('#previewViewerButton').click();
+              const albumPreview = page.frameLocator('#completionPreviewFrame');
+              await albumPreview.locator('#main').waitFor({ timeout: 5000 });
+              await page.locator('#completionPreviewClose').click();
               const pending = page.waitForEvent('download'); await page.locator('#exportButton').click();
               const download = await pending;
               assert.equal(download.suggestedFilename(), 'mobile-help-album.html');

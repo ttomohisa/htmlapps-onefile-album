@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1
+
+- Fix album preview in the self-extracting editor by allowing its local Blob preview frame without enabling network requests.
+
+- Include the linked screenshots and supporting documents in the release ZIP. Align the guides with the editor and viewer.
+
+- Show one label per size and distinguish pending WebP conversion. Use a compact mobile picker on other tabs when there are no images.
+
+- Replace the large intro title with one sentence, shorten Japanese and English instructions, and remove the local-processing badge and drag instructions from the smartphone layout.
+
+- Move the editor version, MIT license and UTC build time to the final Help disclosure on desktop and mobile. Match the desktop footer to Large Print Tiler without changing saved albums.
+
 ## 1.1.0
 
 - Release temporary image URLs when a damaged album fails to import. Preserve the viewer image when the browser restores the page from its back-forward cache.
@@ -38,7 +50,7 @@
 - Normalize brand icon backgrounds to #16624f with exact 25% corner radii across SVG assets, header icons, and embedded favicons, preserving existing artwork.
 - Add focused brand representation regression checks.
 
-## Unreleased
+## 1.0.2
 
 - Standardize header target-language labels to EN / JA with localized accessible names and tooltips, and synchronize the visible version badge with v1.0.2.
 

@@ -26,7 +26,7 @@ function boot(browserLanguage, storage = new Map()) {
   const privacy = $('#privacy'); privacy.dataset.i18n = 'localBadge';
   const document = { documentElement: {}, querySelectorAll: selector => selector === '[data-i18n]' ? [privacy] : [] };
   const context = vm.createContext({ $, document, navigator: { language: browserLanguage }, APP_CONFIG: config,
-    BUILD_MANIFEST: {}, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    BUILD_MANIFEST: { generatedAtUtc: '2026-12-11T09:00:01Z' }, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     items: [], loadSettings() {}, syncProcessingModeUi() {}, renderAll() {}, renderFaviconPicker() {}, updateStatus() {},
     updateSummary() {}, setMobilePage() {}, updateMobileImageCount() {}
   });
@@ -39,7 +39,7 @@ function boot(browserLanguage, storage = new Map()) {
   }
   vm.runInContext(lines.find(line => line.includes('let language=readStorage(')), context);
   vm.runInContext(lines.find(line => line.trim().startsWith("$('#languageButton').addEventListener")), context);
-  vm.runInContext(lines.find(line => line.trim().startsWith("loadSettings();$('#versionBadge')")), context);
+  vm.runInContext(lines.find(line => line.trim().startsWith("loadSettings();$('#footerVersion')")), context);
   return { $, document, storage };
 }
 for (const initialLanguage of ['ja', 'en']) test(`${initialLanguage}: header target language, hints, privacy and config version persist across repeated clicks and reload`, () => {
@@ -52,7 +52,9 @@ for (const initialLanguage of ['ja', 'en']) test(`${initialLanguage}: header tar
     assert.equal(button.title, hint);
     assert.equal(app.document.documentElement.lang, language);
     assert.equal(app.$('#privacy').textContent, language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
-    assert.equal(app.$('#versionBadge').textContent, `v${config.version}`);
+    assert.equal(app.$('#footerVersion').textContent, `v${config.version}`);
+    assert.equal(app.$('#buildVersion').textContent, config.version);
+    assert.equal(app.$('#builtAt').textContent, '2026-12-11 09:00 UTC');
     button.listeners.click();
   }
   button.listeners.click();
@@ -60,8 +62,8 @@ for (const initialLanguage of ['ja', 'en']) test(`${initialLanguage}: header tar
   assert.equal(restored.document.documentElement.lang, initialLanguage === 'ja' ? 'en' : 'ja');
   assert.equal(restored.$('#languageButton').textContent, initialLanguage === 'ja' ? 'JA' : 'EN');
 });
-test('initial Japanese header has canonical version and localized target hint', () => {
-  assert.equal(source.match(/id="versionBadge">([^<]+)</)[1], `v${config.version}`);
+test('initial Japanese header has no version but keeps the localized target hint', () => {
+  assert.doesNotMatch(source, /id="versionBadge"/);
   const button = source.match(/<button[^>]*id="languageButton"[^>]*>[^<]*<\/button>/)[0];
   assert.match(button, />EN<\/button>/);
   assert.match(button, /aria-label="英語に切り替え"/);

@@ -22,7 +22,7 @@ The application supports two full-image strategies: preserve source image bytes,
 Desktop and mobile expose one selected work area at a time. Desktop uses five journey buttons; mobile uses fixed bottom tabs. The add-image area remains available above the selected work area:
 
 1. **Add images** — selecting images creates thumbnails and makes original bytes immediately exportable. Users may also open a saved OneFile Album HTML for re-editing. After the first thumbnail queue settles successfully, open step 2 (Reduce file size) if the user is still on Add. Do not redirect later additions or override a stage the user deliberately selected during preparation. Shrink the drop zone to a compact 48 px minimum input, hide its illustration/helper text/format chips, and collapse the introduction. Keep a short translated Add images label and the ability to drop or select more files. Add feedback continues to step 2. Do not place export shortcuts in Add, the photo header or the current-album summary. The default path visits all five stages; conversion and edits stay optional.
-2. **Reduce file size (optional)** — expose WebP optimization as an independent step with BEFORE (original images) → AFTER (images in HTML) size comparison, followed by a primary action reflecting the selected mode: **Continue with originals** or **Optimize & continue**. Originals continue immediately if ready. Pending WebP conversion runs before proceeding; failure, replaced input, changed settings or a deliberately selected different stage must not redirect. A secondary **Optimize and check size** action lets users inspect the size comparison before continuing.
+2. **Reduce file size (optional)** — expose WebP optimization as an independent step with comparison of source and embedded image sizes, followed by a primary action reflecting the selected mode: **Continue with originals** or **Optimize & continue**. Originals continue immediately if ready. Pending WebP conversion runs before proceeding; failure, replaced input, changed settings or a deliberately selected different stage must not redirect. A secondary **Optimize and check size** action lets users inspect the size comparison before continuing.
 3. **Order, chapters & comments (optional)** — automatic sorting, manual drag ordering, chapter dividers, chapter collapse, and comments.
 4. **Album settings (optional)** — album title, generated-viewer display options, and favicon.
 5. **Create HTML** — present the output filename and estimated size, followed by adjacent **Save HTML** and **Preview album** actions. Do not nest numbered 1/2/3 steps inside stage 5. Final viewer preview is secondary and hidden while a pending WebP conversion makes it invalid. If WebP optimization is selected but pending, offer **Optimize & create HTML** as the primary action and clearly label the original-image fallback.
@@ -78,7 +78,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Editable album title and output filename.
 - Output filename is sanitized and always receives `.html`.
 - Generated favicon selection from four embedded SVG presets or a custom image normalized to 64×64 PNG.
-- Show source bytes, full-image output bytes, reduction / delta, and estimated HTML size.
+- Show source bytes, full-image output bytes, reduction / delta, and estimated HTML size. The size comparison has one label per value. WebP mode shows Not run yet if the current settings have no completed result; do not show stale original or partial sizes as optimized.
 - Estimate includes Base64 overhead, thumbnails, HTML/CSS/JS, and favicon data.
 - For estimates above 250 MB, require confirmation and recommend splitting.
 - Provide a final viewer preview using the same generated viewer markup/data as the actual export.
@@ -131,12 +131,12 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 
 ## 7. UX and accessibility
 
-- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The visible `vX.Y.Z` badge matches `app.config.json`; privacy remains `完全ローカル処理` / `Fully local processing`.
+- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The desktop intro shows `完全ローカル処理` / `Fully local processing`; the smartphone layout hides the badge.
 
 - Mobile-first from 320 px upward.
 - Desktop uses a visible five-step journey navigation.
 - At widths up to 680 px, mobile uses fixed bottom tabs: Add, Optimize, Organize, Album, Export.
-- Only the active mobile workflow panel is displayed.
+- With no images on a mobile tab other than Add, show only a compact photo picker and Open saved HTML. Once images are ready, keep the selected tab and show its workspace, separated from the compact add row by 16 px. Add retains the full picker.
 - After adding files, visibly acknowledge success and point to the fast path and optional next steps.
 - Controls have visible labels or accessible names and keyboard focus is visible.
 - Saving a comment or an edited chapter restores focus to the corresponding rebuilt action when visible. Per-image removal tries the next surviving image action, then a preceding one. Clear and unavailable item actions prefer the currently selected visible mobile tab, then a visible image file input; this does not change workflow panels. Normal native focus may scroll the destination into view.
@@ -154,7 +154,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 ## 9. Non-goals
 
 - Cloud albums, accounts, upload / sharing links, or server-side processing.
-- HEIC / HEIF decoding in v1.0.3.
+- HEIC / HEIF decoding.
 - Image retouching, cropping, or annotations.
 - Guaranteed animation preservation when WebP optimization is selected.
 - Very large archival collections that are better represented by multiple output albums.
@@ -185,7 +185,7 @@ Opening modal Help locks background page scrolling. Its existing scrollable body
 
 ## Build information placement
 
-Keep existing build metadata at the very end of How to use & Notes, not the main page. Preserve the existing smartphone footer breakpoint and any existing mobile build hiding. Native disclosure keyboard activation must not dismiss Help.
+The editor header has no version badge. The final Help disclosure, About this app, shows version, MIT license and UTC build time. The full MIT text is readable offline. This disclosure remains available on smartphones. The desktop footer shows version, MIT License and the OneFile Album GitHub link; the editor footer is hidden at 680 px and below. Native disclosure keyboard activation must not dismiss Help. Exported albums keep their existing viewer and About this album controls.
 
 ## Editor visual refinement
 
@@ -194,14 +194,15 @@ Keep existing build metadata at the very end of How to use & Notes, not the main
 - The image drop area shows visible keyboard focus. Header actions and mobile continuation, re-edit and selection actions have a minimum 44 px height.
 - Preserve all five workflow stages, source and export ownership, translations, reduced-motion support and generated viewer behavior.
 
-### Requested Japanese copy
+### Intro and editor copy
 
-- Heading: 画像を1つの持ち運べるHTMLアルバムに
-- Lead: 複数画像をビューアごと1つの自己完結HTMLにまとめます
+- Use one visible sentence instead of a hero heading or a second intro card: 「写真を1つのHTMLにまとめられます。」 / “Save your photos in one HTML file.”
+- Keep the app name as the screen-reader heading. Show the local-processing badge only above the 680 px mobile breakpoint; keep the privacy explanation in Help on every device.
+- On smartphones, say 「画像を選択」 without a drag instruction. Keep desktop drop and file-picker operation. Avoid repeating instructions that the control labels already give; keep file-size, metadata and unsaved-work warnings.
 
 ### Guided first use
 
-- First image loading and saved-album reopening both lead to step 2; never automatically skip it. Later image additions preserve the selected stage.
+- Adding the first images from Add opens step 2; later additions retain the selected stage. Reopening an album normally opens step 2, except when using the compact picker from a different mobile tab before adding images.
 - Step 3 continues to album settings, and step 4 continues to export, with visible forward actions at desktop and mobile widths. Mobile tabs show the same 1–5 numbering.
 - Keep one primary forward action per stage. Explain image-size choices and album icons in familiar language; advanced format details stay in Help.
 
