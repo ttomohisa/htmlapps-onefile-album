@@ -160,6 +160,10 @@ async function main() {
               await page.locator('#goExportStepButton').click();
               await page.locator('#outputFilename').fill('mobile-help-album');
               await page.locator('#outputFilename').blur();
+              await page.locator('#previewViewerButton').click();
+              const albumPreview = page.frameLocator('#completionPreviewFrame');
+              await albumPreview.locator('#main').waitFor({ timeout: 5000 });
+              await page.locator('#completionPreviewClose').click();
               const pending = page.waitForEvent('download'); await page.locator('#exportButton').click();
               const download = await pending;
               assert.equal(download.suggestedFilename(), 'mobile-help-album.html');

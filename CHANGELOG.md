@@ -2,6 +2,8 @@
 
 ## 1.1.1
 
+- Fix album preview in the self-extracting editor by allowing its local Blob preview frame without enabling network requests.
+
 - Include the linked screenshots and supporting documents in the release ZIP. Align the guides with the editor and viewer.
 
 - Show one label per size and distinguish pending WebP conversion. Use a compact mobile picker on other tabs when there are no images.
