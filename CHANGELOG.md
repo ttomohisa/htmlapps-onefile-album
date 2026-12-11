@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
+
+- Include the linked screenshots and supporting documents in the release ZIP. Align the guides with the editor and viewer.
 
 - Show one label per size and distinguish pending WebP conversion. Use a compact mobile picker on other tabs when there are no images.
 
@@ -46,7 +48,7 @@
 - Normalize brand icon backgrounds to #16624f with exact 25% corner radii across SVG assets, header icons, and embedded favicons, preserving existing artwork.
 - Add focused brand representation regression checks.
 
-## Unreleased
+## 1.0.2
 
 - Standardize header target-language labels to EN / JA with localized accessible names and tooltips, and synchronize the visible version badge with v1.0.2.
 

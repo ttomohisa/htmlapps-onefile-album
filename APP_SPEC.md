@@ -22,7 +22,7 @@ The application supports two full-image strategies: preserve source image bytes,
 Desktop and mobile expose one selected work area at a time. Desktop uses five journey buttons; mobile uses fixed bottom tabs. The add-image area remains available above the selected work area:
 
 1. **Add images** — selecting images creates thumbnails and makes original bytes immediately exportable. Users may also open a saved OneFile Album HTML for re-editing. After the first thumbnail queue settles successfully, open step 2 (Reduce file size) if the user is still on Add. Do not redirect later additions or override a stage the user deliberately selected during preparation. Shrink the drop zone to a compact 48 px minimum input, hide its illustration/helper text/format chips, and collapse the introduction. Keep a short translated Add images label and the ability to drop or select more files. Add feedback continues to step 2. Do not place export shortcuts in Add, the photo header or the current-album summary. The default path visits all five stages; conversion and edits stay optional.
-2. **Reduce file size (optional)** — expose WebP optimization as an independent step with BEFORE (original images) → AFTER (images in HTML) size comparison, followed by a primary action reflecting the selected mode: **Continue with originals** or **Optimize & continue**. Originals continue immediately if ready. Pending WebP conversion runs before proceeding; failure, replaced input, changed settings or a deliberately selected different stage must not redirect. A secondary **Optimize and check size** action lets users inspect the size comparison before continuing.
+2. **Reduce file size (optional)** — expose WebP optimization as an independent step with comparison of source and embedded image sizes, followed by a primary action reflecting the selected mode: **Continue with originals** or **Optimize & continue**. Originals continue immediately if ready. Pending WebP conversion runs before proceeding; failure, replaced input, changed settings or a deliberately selected different stage must not redirect. A secondary **Optimize and check size** action lets users inspect the size comparison before continuing.
 3. **Order, chapters & comments (optional)** — automatic sorting, manual drag ordering, chapter dividers, chapter collapse, and comments.
 4. **Album settings (optional)** — album title, generated-viewer display options, and favicon.
 5. **Create HTML** — present the output filename and estimated size, followed by adjacent **Save HTML** and **Preview album** actions. Do not nest numbered 1/2/3 steps inside stage 5. Final viewer preview is secondary and hidden while a pending WebP conversion makes it invalid. If WebP optimization is selected but pending, offer **Optimize & create HTML** as the primary action and clearly label the original-image fallback.
@@ -131,7 +131,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 
 ## 7. UX and accessibility
 
-- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The visible `vX.Y.Z` badge matches `app.config.json`; privacy remains `完全ローカル処理` / `Fully local processing`.
+- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The desktop intro shows `完全ローカル処理` / `Fully local processing`; the smartphone layout hides the badge.
 
 - Mobile-first from 320 px upward.
 - Desktop uses a visible five-step journey navigation.
@@ -154,7 +154,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 ## 9. Non-goals
 
 - Cloud albums, accounts, upload / sharing links, or server-side processing.
-- HEIC / HEIF decoding in v1.0.3.
+- HEIC / HEIF decoding.
 - Image retouching, cropping, or annotations.
 - Guaranteed animation preservation when WebP optimization is selected.
 - Very large archival collections that are better represented by multiple output albums.
