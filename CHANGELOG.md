@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace the large intro title with one sentence, shorten Japanese and English instructions, and remove the local-processing badge and drag instructions from the smartphone layout.
+
 - Move the editor version, MIT license and UTC build time to the final Help disclosure on desktop and mobile. Match the desktop footer to Large Print Tiler without changing saved albums.
 
 ## 1.1.0

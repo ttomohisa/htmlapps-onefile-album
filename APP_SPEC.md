@@ -194,10 +194,11 @@ The editor header has no version badge. The final Help disclosure, About this ap
 - The image drop area shows visible keyboard focus. Header actions and mobile continuation, re-edit and selection actions have a minimum 44 px height.
 - Preserve all five workflow stages, source and export ownership, translations, reduced-motion support and generated viewer behavior.
 
-### Requested Japanese copy
+### Intro and editor copy
 
-- Heading: 画像を1つの持ち運べるHTMLアルバムに
-- Lead: 複数画像をビューアごと1つの自己完結HTMLにまとめます
+- Use one visible sentence instead of a hero heading or a second intro card: 「写真を1つのHTMLにまとめられます。」 / “Save your photos in one HTML file.”
+- Keep the app name as the screen-reader heading. Show the local-processing badge only above the 680 px mobile breakpoint; keep the privacy explanation in Help on every device.
+- On smartphones, say 「画像を選択」 without a drag instruction. Keep desktop drop and file-picker operation. Avoid repeating instructions that the control labels already give; keep file-size, metadata and unsaved-work warnings.
 
 ### Guided first use
 

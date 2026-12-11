@@ -27,13 +27,14 @@ async function main() {
             await page.locator('#helpButton').waitFor();
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.ok(await page.locator('.local-badge').evaluate(el => {
-              const box = el.getBoundingClientRect();
-              const range = document.createRange();
-              range.selectNodeContents(el.querySelector('[data-i18n="localBadge"]'));
-              return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1
-                && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
-            }), label + ': badge text fits');
+            const badge = page.locator('.local-badge');
+            assert.equal(await badge.isVisible(), width > 680, label + ': local badge is desktop-only');
+            assert.equal(await page.locator('#heroTitle').innerText(), 'OneFile Album', label);
+            assert.equal(await page.locator('#heroTitle').evaluate(el => el.getBoundingClientRect().width), 1, label);
+            assert.equal(await page.locator('[data-i18n="lead"]').innerText(),
+              language === 'ja' ? '写真を1つのHTMLにまとめられます。' : 'Save your photos in one HTML file.', label);
+            assert.equal(await page.locator('#dropTitle').isVisible(), width > 680, label + ': drag hint is desktop-only');
+            assert.equal(await page.locator('.mobile-drop-title').isVisible(), width <= 680, label);
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
             assert.equal(await page.locator('#versionBadge').count(), 0, label);
             const footer = page.locator('body>footer');

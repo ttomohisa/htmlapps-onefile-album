@@ -6,7 +6,7 @@
 
 [日本語版 README](README.ja.md)
 
-A privacy-focused, single-HTML app that packages multiple local images together with a responsive viewer into **one self-contained HTML album**.
+Save your photos in one HTML file. Open the album in a browser, even offline.
 
 ## 🚀 Live demo
 
