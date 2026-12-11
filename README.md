@@ -16,6 +16,8 @@ GitHub Pages serves the initial application HTML. After it loads, image reading,
 
 [![OneFile Album screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-onefile-album/)
 
+The editor version and UTC build time are under **How to use & notes → About this app**, along with the MIT license. The desktop footer shows the version, license and GitHub link; the footer is hidden on phones.
+
 ## Features
 
 - Verify imported photos with thumbnails and filenames. Saved albums use Play, Fullscreen and More controls. Zoom with the toolbar slider, Ctrl + scroll over the image, or pinch on a touch screen. On a computer, drag the divider to resize the thumbnail panel.

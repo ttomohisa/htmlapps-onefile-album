@@ -185,7 +185,7 @@ Opening modal Help locks background page scrolling. Its existing scrollable body
 
 ## Build information placement
 
-Keep existing build metadata at the very end of How to use & Notes, not the main page. Preserve the existing smartphone footer breakpoint and any existing mobile build hiding. Native disclosure keyboard activation must not dismiss Help.
+The editor header has no version badge. The final Help disclosure, About this app, shows version, MIT license and UTC build time. The full MIT text is readable offline. This disclosure remains available on smartphones. The desktop footer shows version, MIT License and the OneFile Album GitHub link; the editor footer is hidden at 680 px and below. Native disclosure keyboard activation must not dismiss Help. Exported albums keep their existing viewer and About this album controls.
 
 ## Editor visual refinement
 

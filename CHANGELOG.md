@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Move the editor version, MIT license and UTC build time to the final Help disclosure on desktop and mobile. Match the desktop footer to Large Print Tiler without changing saved albums.
+
 ## 1.1.0
 
 - Release temporary image URLs when a damaged album fails to import. Preserve the viewer image when the browser restores the page from its back-forward cache.

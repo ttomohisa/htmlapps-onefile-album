@@ -10,7 +10,7 @@ const buildSelector = '#buildInfoDetails';
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
   fs.mkdirSync(results, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {});
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'onefile-album.html']) {
       for (const language of ['ja', 'en']) {
@@ -35,7 +35,13 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 680, label);
+            assert.equal(await page.locator('#versionBadge').count(), 0, label);
+            const footer = page.locator('body>footer');
+            assert.equal(await footer.isVisible(), width > 680, label);
+            assert.equal(await footer.locator('a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-onefile-album');
+            const version = require('../app.config.json').version;
+            assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + version, label);
+            assert.match(await footer.textContent(), /MIT License/, label);
             assert.equal(await page.locator('.mobile-tabbar').isVisible(), width <= 680, label + ': functional navigation preserved');
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
@@ -44,8 +50,10 @@ async function main() {
             const body = page.locator('#helpDialog .dialog-body');
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');
             assert.equal(await page.locator(buildSelector).count(), 1, label);
-            assert.equal(await page.locator(buildSelector).isVisible(), width > 680, label);
-            for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) assert.equal(await page.locator('#' + id).count(), 1, label);
+            const about = page.locator(buildSelector);
+            assert.ok(await about.isVisible(), label + ': app information is reachable on all widths');
+            assert.equal(await about.locator('[data-i18n="buildInfo"]').textContent(), language === 'ja' ? 'アプリ情報' : 'About this app', label);
+            for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) assert.equal(await page.locator('#' + id).count(), 1, label);
 
             const limitsSummary = body.locator('summary[data-i18n="helpLimitsTitle"]');
             const limits = limitsSummary.locator('..');
@@ -53,16 +61,19 @@ async function main() {
             await limitsSummary.click();
             assert.equal(await limits.getAttribute('open'), '', label + ': limits expand');
 
-            if (width > 680) {
-              const summary = page.locator(buildSelector).locator('summary');
-              await summary.focus();
-              await page.keyboard.press('Enter');
-              assert.equal(await page.locator(buildSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
-              assert.notEqual(await page.locator('#builtAt').innerText(), '—', label);
-            }
+            const summary = about.locator(':scope > summary');
+            await summary.focus();
+            await page.keyboard.press('Enter');
+            assert.equal(await about.getAttribute('open'), '', label);
+            assert.equal(await page.locator('#buildVersion').innerText(), version, label);
+            assert.match(await page.locator('#builtAt').innerText(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
+            assert.match(await about.locator('.about-list').innerText(), /MIT License/, label);
+            const license = about.locator('.license-details');
+            await license.locator('summary').click();
+            assert.equal(await license.getAttribute('open'), '', label);
+            const finalItem = page.locator('#appLicenseText');
+            assert.equal((await finalItem.textContent()).trim(), fs.readFileSync(path.resolve(__dirname, '../LICENSE'), 'utf8').replace(/\r\n/g, '\n').trim(), label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator(width <= 680 ? '[data-i18n="helpGeneration"]' : '#dependencyCount');
             const finalBox = await finalItem.evaluate(el => {
               const text = el.firstChild, range = document.createRange();
               range.setStart(text, text.textContent.length - 1); range.setEnd(text, text.textContent.length);

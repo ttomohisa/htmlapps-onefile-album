@@ -5,17 +5,19 @@ test('build metadata is unique and the final Help content',()=>{
  const help=html.match(/<dialog id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
  assert.doesNotMatch(main,/id="buildVersion"/);
  const bodyStart=help.indexOf('<div class="dialog-body">');
- let depth=0,bodyEnd=-1;
- for(const match of help.slice(bodyStart).matchAll(/<div\b[^>]*>|<\/div>/g)){
-  depth+=match[0].startsWith('</')?-1:1;
-  if(depth===0){bodyEnd=bodyStart+match.index;break;}
+ const about=help.indexOf('<details class="build-details" id="buildInfoDetails">');
+ assert.ok(about>bodyStart,'About appears in the Help body after usage and notes');
+ assert.match(help.slice(about),/<\/details>\s*<\/details>\s*<\/div>\s*$/);
+ assert.match(help.slice(about),/data-i18n="buildInfo">アプリ情報<\/span>/);
+ assert.match(help.slice(about),/id="buildVersion"/);
+ assert.match(help.slice(about),/data-i18n="appLicense">ライセンス<\/dt><dd>MIT License/);
+ assert.match(help.slice(about),/id="builtAt"/);
+ assert.match(help.slice(about),/id="appLicenseText"/);
+ for(const id of ['buildVersion','builtAt','appLicenseText','footerVersion']){
+   assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
  }
- assert.ok(bodyEnd>bodyStart);
- assert.match(help.slice(bodyStart,bodyEnd),/id="buildVersion"/);
- assert.ok(help.includes("<details class=\"info\" id=\"buildInfoDetails\"><summary data-i18n=\"buildInfo\">ビルド情報</summary><div class=\"info-body\"><div class=\"build-grid\"><div class=\"build-item\"><span data-i18n=\"appVersion\">アプリバージョン</span><strong id=\"buildVersion\">—</strong></div><div class=\"build-item\"><span data-i18n=\"builtAt\">生成日時</span><strong id=\"builtAt\">—</strong></div><div class=\"build-item\"><span data-i18n=\"dependencies\">内包依存数</span><strong id=\"dependencyCount\">0</strong></div></div></div></details>"));
- const tail=help.slice(help.indexOf("<details class=\"info\" id=\"buildInfoDetails\"><summary data-i18n=\"buildInfo\">ビルド情報</summary><div class=\"info-body\"><div class=\"build-grid\"><div class=\"build-item\"><span data-i18n=\"appVersion\">アプリバージョン</span><strong id=\"buildVersion\">—</strong></div><div class=\"build-item\"><span data-i18n=\"builtAt\">生成日時</span><strong id=\"builtAt\">—</strong></div><div class=\"build-item\"><span data-i18n=\"dependencies\">内包依存数</span><strong id=\"dependencyCount\">0</strong></div></div></div></details>")+"<details class=\"info\" id=\"buildInfoDetails\"><summary data-i18n=\"buildInfo\">ビルド情報</summary><div class=\"info-body\"><div class=\"build-grid\"><div class=\"build-item\"><span data-i18n=\"appVersion\">アプリバージョン</span><strong id=\"buildVersion\">—</strong></div><div class=\"build-item\"><span data-i18n=\"builtAt\">生成日時</span><strong id=\"builtAt\">—</strong></div><div class=\"build-item\"><span data-i18n=\"dependencies\">内包依存数</span><strong id=\"dependencyCount\">0</strong></div></div></div></details>".length);
- assert.match(tail,/^\s*(?:<!--[^]*?-->\s*)?<\/div>\s*$/);
- for(const id of ["buildVersion", "builtAt", "dependencyCount"])assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
+ assert.doesNotMatch(html,/id="dependencyCount"|#buildInfoDetails\s*,\s*footer/);
+ assert.match(html,/<footer>[\s\S]*?<span id="footerVersion">[^<]+<\/span>[\s\S]*?MIT License[\s\S]*?href="https:\/\/github\.com\/ttomohisa\/htmlapps-onefile-album"[\s\S]*?<\/footer>/);
 });
 
 test('keyboard disclosure activation is not mistaken for backdrop',{timeout:1000},()=>{
