@@ -192,7 +192,8 @@
     body.has-images #addedFeedback{grid-column:1/-1}
     body.has-images:not([data-mobile-page="add"]) #addedFeedback{display:none}
     #arrangePanel .panel-head{align-items:center}
-    @media(max-width:680px){body.has-images #addPanel{gap:8px;margin-bottom:16px}body.has-images .reedit-button{max-width:150px}body.has-images .added-feedback-actions{display:flex;flex-wrap:wrap}.added-feedback-actions .added-clear{grid-column:1/-1;justify-self:end}#arrangePanel .panel-head{flex-direction:row;flex-wrap:wrap}}
+    /* On phones, the full empty picker also stays above the selected step. */
+    @media(max-width:680px){body:not(.has-images):not([data-mobile-page="add"]) #addPanel{margin-bottom:16px}body.has-images #addPanel{gap:8px;margin-bottom:16px}body.has-images .reedit-button{max-width:150px}body.has-images .added-feedback-actions{display:flex;flex-wrap:wrap}.added-feedback-actions .added-clear{grid-column:1/-1;justify-self:end}#arrangePanel .panel-head{flex-direction:row;flex-wrap:wrap}}
 
     .optimization-button[hidden]{display:none}
     .optimization-button.is-webp{border-color:var(--line-strong);background:var(--surface);color:var(--accent);box-shadow:none}
@@ -433,7 +434,7 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"OneFile Album","nameJa":"OneFile Album","slug":"onefile-album","version":"1.1.0","description":"Package multiple images and an offline viewer into one self-contained HTML album, with optional organizing, chapters, comments, and WebP optimization.","descriptionJa":"複数画像をビューアごと1つの自己完結HTMLへまとめ、必要に応じて軽量化・並び替え・章・コメントを追加できるブラウザーツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-onefile-album"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":2,"selfExtractWarningMb":1}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.0","generatedAtUtc":"2026-12-11T09:30:39.9773254Z","app":{"name":"OneFile Album","slug":"onefile-album","version":"1.1.0"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.0","generatedAtUtc":"2026-12-11T09:37:33.3748417Z","app":{"name":"OneFile Album","slug":"onefile-album","version":"1.1.0"},"dependencies":[]};
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
       const assetByteCache = new Map();

@@ -47,6 +47,21 @@ async function main() {
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
 
+            if (width === 360) {
+              for (const step of ['optimize','arrange','album','export']) {
+                await page.locator(`[data-mobile-tab="${step}"]`).click();
+                const panel = page.locator(`[data-mobile-page-panel="${step}"]`);
+                assert.equal(await panel.isVisible(), true, label + ': selected step remains visible');
+                // Wait for the layout after the tab switch and scroll restoration to settle.
+                await page.waitForFunction(key => {
+                  const next = document.querySelector(`[data-mobile-page-panel="${key}"]`);
+                  return next.getBoundingClientRect().top -
+                    document.querySelector('#addPanel').getBoundingClientRect().bottom === 16;
+                }, step, { timeout: 2500 });
+              }
+              await page.locator('[data-mobile-tab="add"]').click();
+            }
+
             await page.locator('#helpButton').click();
             const body = page.locator('#helpDialog .dialog-body');
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');

@@ -136,7 +136,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Mobile-first from 320 px upward.
 - Desktop uses a visible five-step journey navigation.
 - At widths up to 680 px, mobile uses fixed bottom tabs: Add, Optimize, Organize, Album, Export.
-- Only the active mobile workflow panel is displayed.
+- The active mobile workflow panel is displayed. When the image picker remains visible above a later step, separate the two panels with 16 px of vertical space.
 - After adding files, visibly acknowledge success and point to the fast path and optional next steps.
 - Controls have visible labels or accessible names and keyboard focus is visible.
 - Saving a comment or an edited chapter restores focus to the corresponding rebuilt action when visible. Per-image removal tries the next surviving image action, then a preceding one. Clear and unavailable item actions prefer the currently selected visible mobile tab, then a visible image file input; this does not change workflow panels. Normal native focus may scroll the destination into view.

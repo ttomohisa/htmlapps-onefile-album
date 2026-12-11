@@ -192,7 +192,8 @@
     body.has-images #addedFeedback{grid-column:1/-1}
     body.has-images:not([data-mobile-page="add"]) #addedFeedback{display:none}
     #arrangePanel .panel-head{align-items:center}
-    @media(max-width:680px){body.has-images #addPanel{gap:8px;margin-bottom:16px}body.has-images .reedit-button{max-width:150px}body.has-images .added-feedback-actions{display:flex;flex-wrap:wrap}.added-feedback-actions .added-clear{grid-column:1/-1;justify-self:end}#arrangePanel .panel-head{flex-direction:row;flex-wrap:wrap}}
+    /* On phones, the full empty picker also stays above the selected step. */
+    @media(max-width:680px){body:not(.has-images):not([data-mobile-page="add"]) #addPanel{margin-bottom:16px}body.has-images #addPanel{gap:8px;margin-bottom:16px}body.has-images .reedit-button{max-width:150px}body.has-images .added-feedback-actions{display:flex;flex-wrap:wrap}.added-feedback-actions .added-clear{grid-column:1/-1;justify-self:end}#arrangePanel .panel-head{flex-direction:row;flex-wrap:wrap}}
 
     .optimization-button[hidden]{display:none}
     .optimization-button.is-webp{border-color:var(--line-strong);background:var(--surface);color:var(--accent);box-shadow:none}
