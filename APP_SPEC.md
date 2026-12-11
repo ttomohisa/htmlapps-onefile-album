@@ -78,7 +78,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Editable album title and output filename.
 - Output filename is sanitized and always receives `.html`.
 - Generated favicon selection from four embedded SVG presets or a custom image normalized to 64×64 PNG.
-- Show source bytes, full-image output bytes, reduction / delta, and estimated HTML size.
+- Show source bytes, full-image output bytes, reduction / delta, and estimated HTML size. The size comparison has one label per value. WebP mode shows Not run yet if the current settings have no completed result; do not show stale original or partial sizes as optimized.
 - Estimate includes Base64 overhead, thumbnails, HTML/CSS/JS, and favicon data.
 - For estimates above 250 MB, require confirmation and recommend splitting.
 - Provide a final viewer preview using the same generated viewer markup/data as the actual export.
@@ -136,7 +136,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Mobile-first from 320 px upward.
 - Desktop uses a visible five-step journey navigation.
 - At widths up to 680 px, mobile uses fixed bottom tabs: Add, Optimize, Organize, Album, Export.
-- The active mobile workflow panel is displayed. When the image picker remains visible above a later step, separate the two panels with 16 px of vertical space.
+- With no images on a mobile tab other than Add, show only a compact photo picker and Open saved HTML. Once images are ready, keep the selected tab and show its workspace, separated from the compact add row by 16 px. Add retains the full picker.
 - After adding files, visibly acknowledge success and point to the fast path and optional next steps.
 - Controls have visible labels or accessible names and keyboard focus is visible.
 - Saving a comment or an edited chapter restores focus to the corresponding rebuilt action when visible. Per-image removal tries the next surviving image action, then a preceding one. Clear and unavailable item actions prefer the currently selected visible mobile tab, then a visible image file input; this does not change workflow panels. Normal native focus may scroll the destination into view.
@@ -202,7 +202,7 @@ The editor header has no version badge. The final Help disclosure, About this ap
 
 ### Guided first use
 
-- First image loading and saved-album reopening both lead to step 2; never automatically skip it. Later image additions preserve the selected stage.
+- Adding the first images from Add opens step 2; later additions retain the selected stage. Reopening an album normally opens step 2, except when using the compact picker from a different mobile tab before adding images.
 - Step 3 continues to album settings, and step 4 continues to export, with visible forward actions at desktop and mobile widths. Mobile tabs show the same 1–5 numbering.
 - Keep one primary forward action per stage. Explain image-size choices and album icons in familiar language; advanced format details stay in Help.
 

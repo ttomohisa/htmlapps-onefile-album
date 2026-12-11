@@ -32,7 +32,7 @@ function harness() {
   let block=null, readCount=0, nextUrl=0, confirm=null;
   const refresh=()=>{if(ctx.refreshViewerState)ctx.refreshViewerState();ctx.updateSummary();};
   const ctx=vm.createContext({Blob,Buffer,Map,Set,Date,Promise,console:{error(...v){errors.push(v)},warn(){}},
-    items:[item(1,'Alpha.png','First'),item(2,'Beta.png','Second')], selectedIds:new Set(),collapsedChapters:new Set(),
+    items:[item(1,'Alpha.png','First'),item(2,'Beta.png','Second')], mobilePageMedia:{matches:false},mobilePage:'add', selectedIds:new Set(),collapsedChapters:new Set(),
     generation:0,converting:false,exportBusy:false,webpDirty:false,thumbnailQueueCount:0,viewerJob:null,completionPreviewSnapshot:null,viewerResultSnapshot:null,viewerStatus:'',albumImportJob:null,
     completionPreviewUrl:'',previewObjectUrl:'',chapterEditId:1,commentEditId:1,language:'en',nextId:3,pointerDrag:null,
     faviconChoice:'album',faviconCustomData:'',settingsKey:'test', $, getProcessingMode:()=>ctx.mode, mode:'original',

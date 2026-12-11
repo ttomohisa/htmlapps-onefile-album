@@ -25,7 +25,7 @@ The editor version and UTC build time are under **How to use & notes → About t
 - A quieter light editor with clearer text, visible keyboard focus, and larger mobile actions.
 
 - **Turn many images into one portable album** — Package JPEG / PNG / WebP images together with the viewer into one HTML file that can be opened directly later.
-- **Keep originals or make the album lighter** — Preserve the source image bytes, or resize and re-encode them to WebP with a clear BEFORE → AFTER size comparison.
+- **Keep originals or make the album lighter** — Preserve the source image bytes, or resize and re-encode them to WebP with a clear Original → Optimized size comparison.
 - **Organize without breaking your flow** — Sort by file name or EXIF capture time, reorder by drag and drop, move multiple selected images together, and change the card size when needed.
 - **Add structure and context** — Insert chapter dividers, collapse large chapters while editing, and attach comments to individual images.
 - **Re-edit saved albums** — Open a previously generated OneFile Album HTML, restore its embedded images and editing metadata, then revise and create a new file.

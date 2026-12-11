@@ -51,15 +51,19 @@ async function main() {
               for (const step of ['optimize','arrange','album','export']) {
                 await page.locator(`[data-mobile-tab="${step}"]`).click();
                 const panel = page.locator(`[data-mobile-page-panel="${step}"]`);
-                assert.equal(await panel.isVisible(), true, label + ': selected step remains visible');
-                // Wait for the layout after the tab switch and scroll restoration to settle.
-                await page.waitForFunction(key => {
-                  const next = document.querySelector(`[data-mobile-page-panel="${key}"]`);
-                  return next.getBoundingClientRect().top -
-                    document.querySelector('#addPanel').getBoundingClientRect().bottom === 16;
-                }, step, { timeout: 2500 });
+                await page.locator('#compactPickerNote').waitFor();
+                assert.equal(await panel.isHidden(), true, label + ': no empty controls for ' + step);
+                assert.ok(await page.locator('#dropzone').isVisible(), label + ': native photo picker remains');
+                assert.ok(await page.locator('#openAlbumButton').isVisible(), label + ': saved HTML picker remains');
+                await page.waitForFunction(() => document.querySelector('#addPanel').getBoundingClientRect().height < 145);
+                assert.equal(await page.locator('#openAlbumLabel').evaluate(el => {
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  return range.getClientRects().length;
+                }), 1, label + ': saved HTML label stays on one line');
               }
               await page.locator('[data-mobile-tab="add"]').click();
+              assert.ok(await page.locator('#compactPickerNote').isHidden(), label + ': Add keeps full picker');
             }
 
             await page.locator('#helpButton').click();
@@ -119,6 +123,26 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
+            if (width === 360) {
+              await page.locator('[data-mobile-tab="optimize"]').click();
+              const png = await page.evaluate(() => {
+                const c = document.createElement('canvas'); c.width = 96; c.height = 64;
+                return c.toDataURL('image/png').split(',')[1];
+              });
+              await page.setInputFiles('#fileInput', { name:'size-check.png', mimeType:'image/png', buffer:Buffer.from(png, 'base64') });
+              await page.locator('#goArrangeButton:enabled').waitFor();
+              assert.equal(await page.locator('body').getAttribute('data-mobile-page'), 'optimize');
+              await page.locator('input[name="processingMode"][value="webp"]').check();
+              const pending = language === 'ja' ? '未実行' : 'Not run yet';
+              assert.equal(await page.locator('#webpTotal').innerText(), pending, label + ': do not show stale original bytes as optimized');
+              assert.equal(await page.locator('#summaryOutputLabel').innerText(), language === 'ja' ? '軽量化後' : 'Optimized', label);
+              assert.doesNotMatch(await page.locator('.summary-comparison').innerText(), /BEFORE|AFTER/, label);
+              await page.locator('#convertButton').click();
+              await page.waitForFunction(() => /[0-9]/.test(document.querySelector('#webpTotal').textContent));
+              await page.locator('#quality').press('ArrowLeft');
+              assert.equal(await page.locator('#webpTotal').innerText(), pending, label + ': settings require a fresh result');
+            }
+
             // Original synthetic canvas image only; no private file or external request.
             if (language === 'en' && width === 1360 && file.startsWith('dist/')) {
               const png = await page.evaluate(() => {
