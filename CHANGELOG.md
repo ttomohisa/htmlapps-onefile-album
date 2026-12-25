@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Include the viewer license in exported HTML, separately from the user’s content.
+
 ## 1.1.1
 
 - Fix album preview in the self-extracting editor by allowing its local Blob preview frame without enabling network requests.

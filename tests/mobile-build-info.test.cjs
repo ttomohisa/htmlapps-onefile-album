@@ -5,19 +5,19 @@ test('build metadata is unique and the final Help content',()=>{
  const help=html.match(/<dialog id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
  assert.doesNotMatch(main,/id="buildVersion"/);
  const bodyStart=help.indexOf('<div class="dialog-body">');
- const about=help.indexOf('<details class="build-details" id="buildInfoDetails">');
+ const about=help.indexOf('<details data-bk-about class="build-details" id="buildInfoDetails">');
  assert.ok(about>bodyStart,'About appears in the Help body after usage and notes');
- assert.match(help.slice(about),/<\/details>\s*<\/details>\s*<\/div>\s*$/);
+ assert.match(help.slice(about),/<\/details>[\s\S]*?data-bk-copy[\s\S]*?<\/details>\s*<\/div>\s*$/);
  assert.match(help.slice(about),/data-i18n="buildInfo">アプリ情報<\/span>/);
  assert.match(help.slice(about),/id="buildVersion"/);
- assert.match(help.slice(about),/data-i18n="appLicense">ライセンス<\/dt><dd>MIT License/);
+ assert.match(help.slice(about),/data-i18n="appLicense">本体ライセンス<\/dt><dd>MIT License/);
  assert.match(help.slice(about),/id="builtAt"/);
  assert.match(help.slice(about),/id="appLicenseText"/);
  for(const id of ['buildVersion','builtAt','appLicenseText','footerVersion']){
    assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
  }
  assert.doesNotMatch(html,/id="dependencyCount"|#buildInfoDetails\s*,\s*footer/);
- assert.match(html,/<footer>[\s\S]*?<span id="footerVersion">[^<]+<\/span>[\s\S]*?MIT License[\s\S]*?href="https:\/\/github\.com\/ttomohisa\/htmlapps-onefile-album"[\s\S]*?<\/footer>/);
+ assert.match(html,/<footer data-bk-footer>[\s\S]*?<span id="footerVersion">[^<]+<\/span>[\s\S]*?MIT License[\s\S]*?href="https:\/\/github\.com\/ttomohisa\/htmlapps-onefile-album"[\s\S]*?<\/footer>/);
 });
 
 test('keyboard disclosure activation is not mistaken for backdrop',{timeout:1000},()=>{

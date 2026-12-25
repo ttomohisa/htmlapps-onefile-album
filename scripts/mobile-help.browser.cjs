@@ -28,7 +28,7 @@ async function main() {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             const badge = page.locator('.local-badge');
-            assert.equal(await badge.isVisible(), width > 680, label + ': local badge is desktop-only');
+            assert.equal(await badge.isVisible(), page.viewportSize().width > 820 && (width > 680), label + ': local badge is desktop-only');
             assert.equal(await page.locator('#heroTitle').innerText(), 'OneFile Album', label);
             assert.equal(await page.locator('#heroTitle').evaluate(el => el.getBoundingClientRect().width), 1, label);
             assert.equal(await page.locator('[data-i18n="lead"]').innerText(),
@@ -38,7 +38,7 @@ async function main() {
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
             assert.equal(await page.locator('#versionBadge').count(), 0, label);
             const footer = page.locator('body>footer');
-            assert.equal(await footer.isVisible(), width > 680, label);
+            assert.equal(await footer.isVisible(), page.viewportSize().width > 820, label);
             assert.equal(await footer.locator('a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-onefile-album');
             const version = require('../app.config.json').version;
             assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + version, label);
@@ -95,6 +95,7 @@ async function main() {
             assert.equal((await finalItem.textContent()).trim(), fs.readFileSync(path.resolve(__dirname, '../LICENSE'), 'utf8').replace(/\r\n/g, '\n').trim(), label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalBox = await finalItem.evaluate(el => {
+              el.scrollIntoView({block:'end'});
               const text = el.firstChild, range = document.createRange();
               range.setStart(text, text.textContent.length - 1); range.setEnd(text, text.textContent.length);
               const r = range.getBoundingClientRect(); return { x:r.x, y:r.y, width:r.width, height:r.height };
