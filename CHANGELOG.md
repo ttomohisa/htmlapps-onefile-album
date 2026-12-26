@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 - 2026-12-26
+
+- Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

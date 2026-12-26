@@ -243,3 +243,9 @@ Saving a comment or chapter returns keyboard focus to its visible action. Removi
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. The exported HTML includes the license for the viewer code. The original rights holders retain their rights in the supplied content.
+
+## v1.1.2
+
+Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
+
+After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
