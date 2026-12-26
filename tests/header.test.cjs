@@ -27,7 +27,7 @@ function boot(browserLanguage, storage = new Map()) {
   const document = { documentElement: {}, querySelectorAll: selector => selector === '[data-i18n]' ? [privacy] : [] };
   const context = vm.createContext({ $, document, navigator: { language: browserLanguage }, APP_CONFIG: config,
     BUILD_MANIFEST: { generatedAtUtc: '2026-12-11T09:00:01Z' }, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
-    items: [], loadSettings() {}, syncProcessingModeUi() {}, renderAll() {}, renderFaviconPicker() {}, updateStatus() {},
+    items: [], loadSettings() {}, syncProcessingModeUi() {}, renderImportError() {}, renderAll() {}, renderFaviconPicker() {}, updateStatus() {},
     updateSummary() {}, setMobilePage() {}, updateMobileImageCount() {}
   });
   const translations = source.slice(source.indexOf('      const translations='), source.indexOf('      const $='));
