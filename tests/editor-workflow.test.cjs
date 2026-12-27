@@ -29,7 +29,8 @@ test('a short bilingual lead replaces the visual hero title and duplicate guide'
  const ctx=vm.createContext({});vm.runInContext(html.slice(html.indexOf('      const translations='),end)+';globalThis.copy=translations',ctx);
  assert.equal(ctx.copy.ja.lead,'写真を1つのHTMLにまとめられます。');
  assert.equal(ctx.copy.en.lead,'Save your photos in one HTML file.');
- assert.match(html,/<h1 class="sr-only" id="heroTitle">OneFile Album<\/h1>/);
+ assert.match(html,/<h1 class="brand-name"><span id="brandName">OneFile Album<\/span><\/h1>/);
+ assert.match(html,/<h2 class="sr-only" id="heroTitle">OneFile Album<\/h2>/);
  assert.doesNotMatch(html,/class="first-use-guide"|data-i18n="brandMeta"|data-i18n="exportFinishHelp"/);
 });
 test('desktop navigation selects exactly one work panel and exposes current step',()=>{
@@ -112,7 +113,8 @@ test('step 2 and later steps show real labeled thumbnail previews and preparatio
  h.ctx.setMobilePage('optimize');h.ctx.renderAddedFeedback();
  assert.equal(h.node('#loadedPhotosPreview').hidden,false);
  const buttons=h.node('#addedThumbs').children;assert.equal(buttons.length,3);
- assert.equal(buttons[0].children[0].src,'blob:a');assert.equal(buttons[0].children[0].alt,'A.jpg');
+ assert.equal(buttons[0].children[0].src,'blob:a');assert.equal(buttons[0].children[0].alt,'');
+ assert.match(buttons[0].attrs['aria-label'],/A\.jpg/);
  buttons[1].onclick();assert.deepEqual(opened,[2]);
  assert.equal(buttons[2].disabled,true,'a preparing image is named but cannot open an invalid preview');
  assert.ok(buttons[2].children.some(x=>x.textContent==='C.webp'));

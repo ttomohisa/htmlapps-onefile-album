@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 - 2026-12-27
+
+- The app name stays available as the main heading while you work. The photo preview button announces the file name only once.
+
 ## 1.1.2 - 2026-12-26
 
 - Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
