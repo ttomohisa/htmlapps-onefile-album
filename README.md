@@ -249,3 +249,9 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
 
 After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
+
+## v1.1.3
+
+The app name stays available as the main heading while you work. The photo preview button announces the file name only once.
+
+After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.

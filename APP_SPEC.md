@@ -223,3 +223,7 @@ The editor header has no version badge. The final Help disclosure, About this ap
 ## v1.1.2 — Interaction requirements
 
 Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
+
+## v1.1.3 — Interaction requirements
+
+The app name stays available as the main heading while you work. The photo preview button announces the file name only once.
