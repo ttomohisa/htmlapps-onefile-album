@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4
+
+- Use the selected language for editor controls, preview frames and unreadable photo lists. Keep one app heading and announce each preview filename once. Point comment help to **More → Settings → Show comments**.
+- Show full step labels, give touch controls more room, and enlarge thumbnail filenames in newly saved albums. Distinguish reductions from increases in the size summary.
+- Ask before opening saved HTML files over 250 MB. Reduce memory use while parsing albums and reject unsupported image types without replacing the current album.
+- Use the configured release version in the static footer and include the mobile build information tests in the repository check.
+
 ## 1.1.3 - 2026-12-27
 
 - The app name stays available as the main heading while you work. The photo preview button announces the file name only once.
@@ -7,9 +14,6 @@
 ## 1.1.2 - 2026-12-26
 
 - Import identifies unreadable images by name. Keep just the readable photos or cancel the batch without changing the existing album. The step bar stays below the sticky header on keyboard navigation and follows the interface language.
-
-## Unreleased
-
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 - Include the viewer license in exported HTML, separately from the user’s content.

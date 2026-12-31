@@ -42,7 +42,7 @@ async function run(check, options) {
   if(bad) process.exitCode=1
 }
 
-run(async({p,$,tap,pause,mobile,assert,fs,path,pathToFileURL,ctx})=>{
+run(async({p,$,tap,pause,mobile,locale,assert,fs,path,pathToFileURL,ctx})=>{
   const image=async()=>Buffer.from(await p.evaluate(()=>{
     const c=document.createElement('canvas');c.width=120;c.height=80
     const ctx=c.getContext('2d');ctx.fillStyle='purple';ctx.fillRect(10,10,80,40)
@@ -55,16 +55,23 @@ run(async({p,$,tap,pause,mobile,assert,fs,path,pathToFileURL,ctx})=>{
   await pause(1460)
   const message=$('#appConfirmDialog')
   assert(await message.isVisible(),'User can review failed images before continuing')
+  const startsInJapanese=locale.toLowerCase().startsWith('ja')
+  assert.equal(await $('#appConfirmClose').getAttribute('aria-label'),startsInJapanese?'閉じる':'Close')
   const errors=await message.innerText()
   for(const name of ['zero.png','broken.png'])assert(errors.includes(name),errors)
   await tap('#appConfirmOk')
   await pause(710)
   await tap('#goArrangeButton')
   await pause()
+  const checkLanguage=async ja=>{
+    assert.equal(await $('html').getAttribute('lang'),ja?'ja':'en')
+    assert.equal(await $('#journeyNav').getAttribute('aria-label'),ja?'作成の流れ':'Album creation steps')
+    assert.equal(await $('#autoSortSelect').getAttribute('aria-label'),ja?'自動並び替え':'Sort automatically')
+  }
+  await checkLanguage(startsInJapanese)
+  await tap('#languageButton')
+  await checkLanguage(!startsInJapanese)
   if(!mobile){
-    await tap('#languageButton')
-    await pause()
-    assert.match(await $('#journeyNav').getAttribute('aria-label'),/step|workflow|journey/i)
     for(let i=0;i<6;i++){
       await p.keyboard.press('Tab')
       await pause(200)

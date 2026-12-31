@@ -17,7 +17,7 @@ test('build metadata is unique and the final Help content',()=>{
    assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
  }
  assert.doesNotMatch(html,/id="dependencyCount"|#buildInfoDetails\s*,\s*footer/);
- assert.match(html,/<footer data-bk-footer>[\s\S]*?<span id="footerVersion">[^<]+<\/span>[\s\S]*?MIT License[\s\S]*?href="https:\/\/github\.com\/ttomohisa\/htmlapps-onefile-album"[\s\S]*?<\/footer>/);
+ assert.match(html,/<footer data-bk-footer>[\s\S]*?<span id="footerVersion">v<!--BK:VERSION--><\/span>[\s\S]*?MIT License[\s\S]*?href="https:\/\/github\.com\/ttomohisa\/htmlapps-onefile-album"[\s\S]*?<\/footer>/);
 });
 
 test('keyboard disclosure activation is not mistaken for backdrop',{timeout:1000},()=>{

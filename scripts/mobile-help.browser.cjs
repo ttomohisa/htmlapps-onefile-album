@@ -7,6 +7,52 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = '#buildInfoDetails';
 
+async function checkEditorAccessibility(page, language, label) {
+  const broken = ['empty.png', 'broken.png'].map(name => ({name, mimeType:'image/png', buffer:Buffer.alloc(0)}));
+  await page.setInputFiles('#fileInput', broken);
+  const error = page.locator('#imageImportError');
+  await error.waitFor();
+  for (const lang of [language, language === 'ja' ? 'en' : 'ja']) {
+    const ja = lang === 'ja';
+    assert.ok((await error.innerText()).includes(ja ? 'empty.png、broken.png' : 'empty.png, broken.png'), label);
+    assert.equal(await page.locator('#autoSortSelect').getAttribute('aria-label'), ja ? '自動並び替え' : 'Sort automatically', label);
+    assert.equal(await page.locator('#completionPreviewFrame').getAttribute('title'), ja ? 'アルバムのプレビュー' : 'Album preview', label);
+    assert.equal(await page.locator('#appConfirmClose').getAttribute('aria-label'), ja ? '閉じる' : 'Close', label);
+    await page.locator('#languageButton').click();
+  }
+  const png = await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]);
+  const name = 'preview.png';
+  await page.setInputFiles('#fileInput', {name, mimeType:'image/png', buffer:Buffer.from(png, 'base64')});
+  await page.locator('#goArrangeButton:enabled').waitFor();
+  const ja = language === 'ja';
+  await page.locator('.loaded-photo').click();
+  const preview = page.getByRole('dialog', {name:ja ? 'プレビュー' : 'Preview', exact:true});
+  assert.equal((await preview.ariaSnapshot()).split(name).length - 1, 1, label + ': single preview filename');
+  await page.keyboard.press('Escape');
+  await page.locator('input[name="processingMode"][value="webp"]').check();
+  await page.selectOption('#maxDimensionPreset', 'custom');
+  for (const [role, text] of [
+    ['radiogroup', ja ? '画像の保存方法' : 'Image storage mode'],
+    ['combobox', ja ? '画像の大きさ' : 'Image size'],
+    ['spinbutton', ja ? '長辺の上限（ピクセル）' : 'Custom maximum long edge (pixels)'],
+    ['slider', ja ? '画質' : 'WebP quality']
+  ]) assert.ok(await page.getByRole(role, {name:text, exact:true}).isVisible(), label + ': ' + text);
+  await page.locator('[data-mobile-tab="arrange"]').click();
+  for (const size of ['small','medium','large']) {
+    await page.locator('button[data-card-size="' + size + '"]').click();
+    assert.equal(await page.locator('#imageGrid').getAttribute('data-card-size'), size, label);
+    assert.ok(await page.locator('.image-card button, .card-size-button').evaluateAll(buttons =>
+      buttons.length === 7 && buttons.every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44)
+    ), label + ': touch targets in ' + size);
+    assert.ok(await page.locator('.status-pill').evaluate(el => el.scrollWidth <= el.clientWidth), label + ': readable status');
+  }
+  await page.locator('[data-action="comment"]').click();
+  assert.ok((await page.locator('#commentHelp').innerText()).includes(
+    ja ? '「その他」→「設定」→「コメントを表示」' : 'More → Settings → Show comments'
+  ), label + ': comment menu path');
+  await page.keyboard.press('Escape');
+}
+
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
   fs.mkdirSync(results, { recursive: true });
@@ -14,7 +60,7 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'onefile-album.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
+        for (const [width, height] of [[1360, 900], [821, 640], [820, 640], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
           const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
           const page = await context.newPage();
           const errors = [], requests = [];
@@ -28,9 +74,15 @@ async function main() {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             const badge = page.locator('.local-badge');
-            assert.equal(await badge.isVisible(), page.viewportSize().width > 820 && (width > 680), label + ': local badge is desktop-only');
-            assert.equal(await page.locator('#heroTitle').innerText(), 'OneFile Album', label);
-            assert.equal(await page.locator('#heroTitle').evaluate(el => el.getBoundingClientRect().width), 1, label);
+            assert.equal(await badge.isVisible(), width > 820, label + ': local badge breakpoint');
+            const brand = page.getByRole('heading', { name: 'OneFile Album', exact: true });
+            assert.equal(await brand.count(), 1, label + ': unique app heading');
+            assert.equal(await brand.evaluate(el => el.tagName), 'H1', label);
+            if (width > 680) {
+              assert.ok(await page.locator('.journey-step-copy strong').evaluateAll(labels =>
+                labels.length === 5 && labels.every(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)
+              ), label + ': step labels fit');
+            }
             assert.equal(await page.locator('[data-i18n="lead"]').innerText(),
               language === 'ja' ? '写真を1つのHTMLにまとめられます。' : 'Save your photos in one HTML file.', label);
             assert.equal(await page.locator('#dropTitle').isVisible(), width > 680, label + ': drag hint is desktop-only');
@@ -124,6 +176,7 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
+            if (width === 320) await checkEditorAccessibility(page, language, label);
             if (width === 360) {
               await page.locator('[data-mobile-tab="optimize"]').click();
               const png = await page.evaluate(() => {
@@ -176,6 +229,7 @@ async function main() {
               viewer.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
               await viewer.goto(pathToFileURL(viewerPath).href);
               await viewer.waitForFunction(() => [...document.images].some(image => image.complete && image.naturalWidth === 3 && image.naturalHeight === 2));
+              assert.ok(await viewer.locator('.thumb span').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 11), label);
               await viewer.close(); fs.unlinkSync(viewerPath);
             }
             assert.deepEqual(errors, [], label + ': console errors');

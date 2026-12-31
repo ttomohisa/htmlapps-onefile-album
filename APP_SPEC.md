@@ -41,6 +41,8 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Allow a generated OneFile Album HTML to be loaded back into the editor.
 - Re-edit import restores embedded images, chapters, comments, album title, viewer options, favicon, and editor settings when present.
 - Support the stable v1.0.0 generated-album format.
+- Before reading a saved HTML file over 250 MB, show its size and ask whether to continue. Cancelling must leave the album intact. Reject missing image payloads and unsupported full-image MIME types without replacing the current album. Keep the legacy WebP default when the type is omitted and derive a safe extraction extension from the image type.
+- Treat titles, file names and comments as text, including when they contain quotes or delimiters from the saved album format.
 
 ### Image storage and optimization
 
@@ -78,7 +80,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Editable album title and output filename.
 - Output filename is sanitized and always receives `.html`.
 - Generated favicon selection from four embedded SVG presets or a custom image normalized to 64×64 PNG.
-- Show source bytes, full-image output bytes, reduction / delta, and estimated HTML size. The size comparison has one label per value. WebP mode shows Not run yet if the current settings have no completed result; do not show stale original or partial sizes as optimized.
+- Show source bytes, full-image output bytes, percentage change, and estimated HTML size. Use a positive percentage under Reduction when the output shrinks and under Increase when it grows. WebP mode shows Not run yet if the current settings have no completed result. Never show stale original or partial sizes as optimized.
 - Estimate includes Base64 overhead, thumbnails, HTML/CSS/JS, and favicon data.
 - For estimates above 250 MB, require confirmation and recommend splitting.
 - Provide a final viewer preview using the same generated viewer markup/data as the actual export.
@@ -94,7 +96,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - The More popover closes on outside click, focus leaving it, Escape and resize. Escape restores focus to More. Search and dialogs receive focus appropriately; auto-hide must not conceal open controls. Suppress album navigation shortcuts while the menu is open. Playback labels and pressed state track actual playback. Use a neutral charcoal toolbar with flat controls, and present More at the bottom on narrow screens with 48 px action rows and safe-area padding.
 
 - One-file offline operation with restrictive CSP and `connect-src 'none'`.
-- Responsive thumbnail navigation.
+- Responsive thumbnail navigation with a minimum font size of 11 CSS pixels for file names.
 - Previous / next buttons and keyboard left/right navigation. Unmodified Home / End jumps to the first / last image in the current search results (or whole album without a search).
 - Home / End ignores editable controls/contenteditable, open settings/info dialogs, composition, modifiers, and already-handled events. No results is a no-op; a singleton or already-selected boundary preserves zoom/pan. Actual moves use the normal viewer update path and retain the running slideshow.
 - Viewer keyboard help is available in Japanese and English in the info panel. Previously exported albums keep their embedded viewer until re-imported and exported again.
@@ -131,10 +133,11 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 
 ## 7. UX and accessibility
 
-- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The desktop intro shows `完全ローカル処理` / `Fully local processing`; the smartphone layout hides the badge.
+- Header language switching shows the target language as `EN` in Japanese and `JA` in English, with localized aria-label/title (`英語に切り替え` / `Switch to Japanese`). The editor's accessible names, dialog titles, album preview frame title and unreadable photo list follow the selected language.
+- The photo preview exposes the file name once, in its visible caption. Comment guidance points to **More → Settings → Show comments** in the generated viewer.
 
 - Mobile-first from 320 px upward.
-- Desktop uses a visible five-step journey navigation.
+- Desktop shows all five step labels in full. Labels can wrap at intermediate widths.
 - At widths up to 680 px, mobile uses fixed bottom tabs: Add, Optimize, Organize, Album, Export.
 - With no images on a mobile tab other than Add, show only a compact photo picker and Open saved HTML. Once images are ready, keep the selected tab and show its workspace, separated from the compact add row by 16 px. Add retains the full picker.
 - After adding files, visibly acknowledge success and point to the fast path and optional next steps.
@@ -185,19 +188,20 @@ Opening modal Help locks background page scrolling. Its existing scrollable body
 
 ## Build information placement
 
-The editor header has no version badge. The final Help disclosure, About this app, shows version, MIT license and UTC build time. The full MIT text is readable offline. This disclosure remains available on smartphones. The desktop footer shows version, MIT License and the OneFile Album GitHub link; the editor footer is hidden at 680 px and below. Native disclosure keyboard activation must not dismiss Help. Exported albums keep their existing viewer and About this album controls.
+The editor header has no version badge. The final Help disclosure, About this app, shows version, MIT license and UTC build time. The full MIT text is readable offline. This disclosure remains available on smartphones. The desktop footer shows the build's release version even before scripts run, MIT License and the OneFile Album GitHub link. Hide the footer at 820 CSS pixels and below. Native disclosure keyboard activation must not dismiss Help. Exported albums keep their existing viewer and About this album controls.
 
 ## Editor visual refinement
 
 - Preserve the green Browser Kitty identity and light-only editor. Use quiet dividers and spacing instead of decorative gradients, overlapping card shadows, and icon tiles.
 - Editor text has an 11 px minimum across desktop, tablet and smartphone breakpoints; primary descriptions use 12–14 px.
 - The image drop area shows visible keyboard focus. Header actions and mobile continuation, re-edit and selection actions have a minimum 44 px height.
+- At widths up to 680 px and on devices with a coarse pointer, allow at least 44 × 44 CSS pixels for card selection, comment, preview, removal, card size and chapter actions. Keep the status and actions readable on small cards.
 - Preserve all five workflow stages, source and export ownership, translations, reduced-motion support and generated viewer behavior.
 
 ### Intro and editor copy
 
 - Use one visible sentence instead of a hero heading or a second intro card: 「写真を1つのHTMLにまとめられます。」 / “Save your photos in one HTML file.”
-- Keep the app name as the screen-reader heading. Show the local-processing badge only above the 680 px mobile breakpoint; keep the privacy explanation in Help on every device.
+- Use the app name once as the main heading in the header. Show the intro badge (`完全ローカル処理` / `Fully local processing`) only above 820 CSS pixels. Keep the privacy explanation in Help on every device.
 - On smartphones, say 「画像を選択」 without a drag instruction. Keep desktop drop and file-picker operation. Avoid repeating instructions that the control labels already give; keep file-size, metadata and unsaved-work warnings.
 
 ### Guided first use

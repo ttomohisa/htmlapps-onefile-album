@@ -16,7 +16,7 @@ GitHub Pages serves the initial application HTML. After it loads, image reading,
 
 [![OneFile Album screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-onefile-album/)
 
-The editor version and UTC build time are under **How to use & notes → About this app**, along with the MIT license. The desktop footer shows the version, license and GitHub link; the footer is hidden on phones.
+Find the editor version, UTC build time and MIT license under **How to use & notes → About this app**. Above 820 CSS pixels, the footer also shows the version, license and GitHub link, and the introduction shows **Fully local processing**. At 820 pixels or less, both the footer and the badge are hidden. The bottom tabs appear at 680 pixels or less.
 
 ## Features
 
@@ -61,7 +61,7 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 Follow **Add images → Choose image size → Check photo order → Album settings → Save HTML**. Conversion and edits are optional; use Next to keep the defaults.
 
 1. **Add images** — select or drop JPEG / PNG / WebP files. The add area shrinks and **step 2: Reduce file size** opens.
-2. **Reduce file size** — choose **Continue with originals** for unchanged quality, or select WebP and **Optimize & continue**. Conversion finishes before opening the photo workspace.
+2. **Reduce file size** — choose **Continue with originals** for unchanged quality, or select WebP and **Optimize & continue**. Use **Optimize and check size** to see the percentage saved. If the images get larger, the summary shows **Increase**.
 3. **Order, chapters & comments (optional)** — Sort automatically, drag cards into a new order, create chapter dividers, collapse chapters, or add comments.
 4. **Album settings (optional)** — Set the album title, choose or create a favicon, and configure the generated viewer.
 5. **Create HTML** — Follow the simplified **filename → size check → save** flow. Final preview is a secondary action when it is useful.
@@ -73,6 +73,8 @@ On mobile, the same five stages are available as fixed bottom tabs: **Add / Opti
 ### Re-edit a saved album
 
 Choose **Open saved HTML** in the first stage and select a OneFile Album HTML that you generated earlier. The editor restores the embedded images, chapters, comments, album title, favicon, viewer settings, and supported editor settings, so the HTML itself can act as the saved album format.
+
+For files over 250 MB, the editor asks before reading the whole file into memory. Save any current work first. If you cancel or the album declares an unsupported image type, your current album stays open. Supported photo formats are JPEG, PNG and WebP.
 
 ### Keep originals or optimize with WebP
 
@@ -93,7 +95,7 @@ On memory-constrained environments such as Android phones, OneFile Album removes
 
 ### Chapters and comments
 
-A chapter marks the start of a group of images. Chapter boundaries stay stable when images are moved across them, and large chapters can be collapsed in the editor while keeping the image count visible. Each image can also have an optional comment that appears in the generated viewer when comment display is enabled.
+A chapter marks the start of a group of images. Chapter boundaries stay stable when images are moved across them, and large chapters can be collapsed in the editor while keeping the image count visible. Add an optional comment to each photo. In the saved album, choose **More → Settings → Show comments** to show or hide them. Hidden comments remain in the HTML file.
 
 ## Generated viewer
 

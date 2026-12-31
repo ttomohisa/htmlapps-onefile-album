@@ -29,6 +29,12 @@ const wrapper=read('dist/index.self-extract.html');
 const payload=wrapper.match(/<script id="self-extract-payload" type="application\/octet-stream">([\s\S]*?)<\/script>/)[1];
 const restored=zlib.gunzipSync(Buffer.from(payload,'base64')).toString('utf8');
 const runtime=html=>normalizeAboutBuild(html.slice(html.indexOf('      const translations='))).replace(/\r/g,'');
+test('the footer carries the configured version before JavaScript runs',()=>{
+  const {version}=JSON.parse(read('app.config.json'));
+  for(const html of [readable,published,restored]){
+    assert.equal(html.match(/<span id="footerVersion">([^<]*)<\/span>/)?.[1],'v'+version);
+  }
+});
 test('tracked root and gzip payload match the official readable build byte-for-byte',()=>{
   assert.equal(normalizeAboutBuild(published).replace(/\r/g,''),normalizeAboutBuild(readable).replace(/\r/g,''));assert.equal(restored,readable);
 });
