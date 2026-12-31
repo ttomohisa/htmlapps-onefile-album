@@ -30,6 +30,8 @@ A generated HTML file is executable code. Distribute it through a trusted channe
 
 ## Input files
 
+**Open saved HTML** reads album metadata and image data as text without executing the selected document. Files over 250 MB require confirmation before the full read. This warning cannot guarantee enough free memory. The editor accepts JPEG, PNG and WebP declarations for full images and uses a matching download extension. Older entries without a declared type default to WebP. These checks do not authenticate the file or verify its image bytes. Opening an HTML file directly in a browser runs its scripts.
+
 Applications created from this template may parse untrusted local files. Implementations should:
 
 - Validate type, size, and structure before expensive processing.

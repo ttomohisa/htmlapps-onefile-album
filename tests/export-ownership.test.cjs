@@ -18,7 +18,7 @@ function item(id, name, chapter='') {
     outputWidth:1,outputHeight:1,outputMime:'image/png',outputExt:'png',chapterTitle:chapter,comment:'Synthetic image',capturedAt:0,status:'ready'};
 }
 function harness() {
-  const nodes=new Map(), urls=new Map(), revoked=[], downloads=[], toasts=[], errors=[], timers=[];
+  const nodes=new Map(), urls=new Map(), revoked=[], downloads=[], toasts=[], errors=[], timers=[], confirmations=[];
   function $(id) {
     if (!nodes.has(id)) nodes.set(id, {value:'',checked:false,disabled:false,textContent:'',dataset:{},style:{},open:false,src:'',listeners:{},
       classList:{add(){},remove(){},toggle(){}}, showModal(){ if (this.throwOnShow) throw Error('show failed'); this.open=true; },
@@ -40,7 +40,7 @@ function harness() {
     renderAll:refresh,renderList:refresh,renderCard:refresh,renderFaviconPicker:refresh,updateJourneyUi(){},updateStatus(){},readyProcessingStatus:()=>'',
     writeStorage(){},syncDimensionUi(){},syncProcessingModeUi(){},renderAddedFeedback(){},navigateToPhase(page){ctx.lastStage=page;},
     closeCommentDialog(){},closeChapterDialog(){},AppToast:{show(v){toasts.push(v)}},
-    AppConfirm:{ask:async()=> confirm ? confirm.promise : true},
+    AppConfirm:{ask:async options=>{confirmations.push(options);return confirm ? confirm.promise : true;}},
     setTimeout(fn,delay){if(delay===0)return setTimeout(fn,0);timers.push(fn);return timers.length;},clearTimeout(){},
     URL:{createObjectURL(blob){const u='blob:test-'+(++nextUrl);urls.set(u,blob);return u;},revokeObjectURL(u){revoked.push(u);urls.delete(u);}},
     document:{querySelectorAll(){return [];},querySelector(){return {checked:false}},body:{append(){}},
@@ -50,10 +50,12 @@ function harness() {
     decodeBase64Bytes:s=>Buffer.from(s,'base64'),
     blobBase64:async blob=>{readCount++;const gate=block;block=null;if(gate)await gate.promise;if(ctx.failRead)throw Error('read failed');return Buffer.from(await blob.arrayBuffer()).toString('base64');}
   });
+  vm.runInContext(source.slice(source.indexOf('function imageFormat('),source.indexOf('function revokeItemUrls(')),ctx);
+  vm.runInContext(source.slice(source.indexOf('function isLargeAlbum('),source.indexOf('async function addFiles(')),ctx);
   const names=['captureEditorFocus','visibleEditorFocusTarget','restoreEditorFocus','formatBytes','escapeHtml','safeJson','safeNameBase','viewerMeta','viewerHead','viewerTail','buildViewerBlob','estimatedHtmlBytes',
     'exportViewer','previewViewer','autoSortItems','splitChapterSegments','removeIdsPreservingChapters','removeItem','removeSelected','clearAll',
-    'quoteGeneratedKeys','isWebpPending','sizeLevel','saveComment','deleteComment','saveChapter','deleteChapter','saveSettings','invalidateConversions',
-    'revokeOutput','prepareOriginal','blobFromBase64','clampCustomDimension','importAlbumFile','revokeItemUrls',
+    'isWebpPending','sizeLevel','saveComment','deleteComment','saveChapter','deleteChapter','saveSettings','invalidateConversions',
+    'revokeOutput','prepareOriginal','clampCustomDimension','revokeItemUrls',
     'setViewerStatus','viewerOptionsKey','captureViewerSnapshot','isViewerSnapshotCurrent','isViewerJobCurrent','closeCompletionPreview','invalidateViewerOutput',
     'refreshViewerState','runViewer'];
   for(const n of names) {const line=n==='viewerTail'?source.slice(source.indexOf('function viewerTail()'),source.indexOf('function viewerMeta()')):lines.find(l=>new RegExp('(?:async )?function '+n+'\\(').test(l));if(line)vm.runInContext(line.trim(),ctx);}
@@ -65,7 +67,7 @@ function harness() {
       vm.runInContext(line,ctx);
     }
   }
-  return {ctx,$,urls,revoked,downloads,toasts,errors,timers,refresh,
+  return {ctx,$,urls,revoked,downloads,toasts,errors,timers,confirmations,refresh,
     block(){block=deferred();return block;},confirm(){confirm=deferred();return confirm;},clearConfirm(){confirm=null;},readCount:()=>readCount};
 }
 const parse=async(h,blob)=>h.ctx.parseOneFileAlbumHtml(await blob.text());
@@ -229,7 +231,117 @@ test('a corrupt later image releases temporary URLs and leaves the current album
   const images = JSON.stringify([{b: tinyPng, t: tinyPng}, {b: tinyPng, t: '!invalid!'}]);
   const html = '<script>const M=' + meta + ',D=' + images + ';const marker="onefile-album-viewer:";';
   await h.ctx.importAlbumFile({name: 'corrupt.html', text: async () => html});
-  assert.equal(h.errors.length, 1);
+  assert.equal(h.toasts.at(-1).message, 'reeditInvalid');
+  assert.equal(h.errors.length, 0);
   assert.equal(h.ctx.items, before);
+  assert.equal(h.revoked.length, 1);
   assert.equal(h.urls.size, 0);
+});
+
+function savedAlbum(images, title='Reopened') {
+  return '<script>const M='+JSON.stringify({title})+',D='+JSON.stringify(images)+';const marker="onefile-album-viewer:";';
+}
+
+test('reject an unsupported or incomplete later entry without replacing any photos', async () => {
+  const valid = {m:'image/png', n:'valid.png', b:tinyPng, t:tinyPng};
+  for (const bad of [{m:'text/html'}, {m:'image/png-extra'}, {m:'image/svg+xml'}, {m:['image/png']}, {m:''}, {t:''}, {b:null}]) {
+    const h=harness(), before=h.ctx.items;
+    const html=savedAlbum([valid, {...valid,...bad}]);
+    await h.ctx.importAlbumFile({name:'mixed.html',text:async()=>html});
+    assert.equal(h.ctx.items,before);
+    assert.equal(h.$('#albumTitle').value,'Synthetic album');
+    assert.equal(h.toasts.at(-1).message,'reeditInvalid');
+    assert.equal(h.urls.size,0);
+    assert.equal(h.$('#exportButton').disabled,false);
+  }
+});
+
+test('import retains supported types, the legacy WebP default and only matching extraction extensions', async () => {
+  const h=harness();
+  const data=[{m:'IMAGE/PNG',e:'html'}, {m:'image/jpeg',e:'jpeg'}, {m:'image/jpeg',e:'png'}, {m:'image/webp'}, {}];
+  const html=savedAlbum(data.map(fields=>({...fields,b:tinyPng,t:tinyPng})));
+  await h.ctx.importAlbumFile({name:'formats.html',text:async()=>html});
+  assert.equal(await h.ctx.exportViewer(),true);
+  const album=await parse(h,h.downloads[0].blob);
+  assert.deepEqual(Array.from(album.data,d=>[d.m,d.e]),[
+    ['image/png','png'],['image/jpeg','jpeg'],['image/jpeg','jpg'],['image/webp','webp'],['image/webp','webp']
+  ]);
+  assert.equal(h.ctx.sourceImageFormat({type:'',name:'holiday.JPG'}).mime,'image/jpeg');
+  assert.equal(h.ctx.sourceImageFormat({type:'application/octet-stream',name:'holiday.png'}).mime,'image/png');
+  assert.equal(h.ctx.sourceImageFormat({type:'image/png-extra',name:'holiday.png'}),null);
+});
+
+test('the v1 parser ignores keys and section delimiters inside quoted album text', async () => {
+  const h=harness();
+  const title='Trip ,D=[ Day 1';
+  const comment='A "quote" with ,b: and {ch: plus a backslash \\ and ];const 日本語';
+  h.$('#albumTitle').value=title;
+  h.ctx.items[0].comment=comment;
+  await h.ctx.exportViewer();
+  const saved=h.downloads[0].blob;
+  h.$('#albumTitle').value='Different album';
+  await h.ctx.importAlbumFile({name:'quoted.html',text:()=>saved.text()});
+  assert.equal(h.$('#outputFilename').value,'quoted');
+  assert.equal(h.$('#albumTitle').value,title);
+  assert.equal(h.ctx.items[0].comment,comment);
+  assert.equal(h.ctx.items[0].file.size,Buffer.from(tinyPng,'base64').length);
+});
+
+test('large-file approval precedes reading, blocks publishing and can be cancelled or retried', async () => {
+  const h=harness(), before=h.ctx.items, gate=h.confirm();
+  let reads=0;
+  const file={name:'large.html',size:251*1048576,text:async()=>{
+    reads++;
+    return savedAlbum([{m:'image/png',b:tinyPng,t:tinyPng}]);
+  }};
+  const pending=h.ctx.importAlbumFile(file);
+  assert.equal(h.confirmations[0].title,'importLargeTitle');
+  assert.match(h.confirmations[0].message,/251 MB/);
+  assert.equal(reads,0);
+  assert.equal(await h.ctx.exportViewer(),false);
+  assert.equal(await h.ctx.previewViewer(),false);
+  gate.resolve(false);
+  await pending;
+  assert.equal(reads,0);
+  assert.equal(h.ctx.items,before);
+  assert.equal(h.ctx.generation,0);
+  assert.equal(h.$('#exportButton').disabled,false);
+  assert.equal(h.$('#albumFileInput').value,'');
+  h.clearConfirm();
+  await h.ctx.importAlbumFile(file);
+  assert.equal(reads,1);
+  assert.equal(h.ctx.items.length,1);
+  assert.equal(h.$('#albumTitle').value,'Reopened');
+});
+
+test('a late approval cannot read or replace a newer album at the 250 MB boundary', async () => {
+  const h=harness(),gate=h.confirm();
+  let obsoleteReads=0;
+  const pending=h.ctx.importAlbumFile({name:'obsolete.html',size:250*1048576+1,text:async()=>{obsoleteReads++;}});
+  const html=savedAlbum([{m:'image/png',b:tinyPng,t:tinyPng}],'Newer');
+  await h.ctx.importAlbumFile({name:'newer.html',size:250*1048576,text:async()=>html});
+  assert.equal(h.confirmations.length,1);
+  gate.resolve(true);
+  await pending;
+  assert.equal(obsoleteReads,0);
+  assert.equal(h.$('#albumTitle').value,'Newer');
+  assert.equal(h.$('#exportButton').disabled,false);
+});
+
+test('the size summary distinguishes reductions, increases, unchanged originals and pending WebP', () => {
+  const h=harness();
+  const summary=()=>{h.refresh();return [h.$('#reductionLabel').textContent,h.$('#reduction').textContent];};
+  assert.deepEqual(summary(),['reduction','sameSize']);
+  h.ctx.mode='webp';
+  for(const item of h.ctx.items){
+    item.outputBlob=new Blob(['test']);
+    item.originalBytes=100;
+    item.outputBytes=2;
+  }
+  assert.deepEqual(summary(),['reduction','98%']);
+  h.ctx.items[0].outputBytes=248;
+  assert.deepEqual(summary(),['increase','25%']);
+  assert.match(h.$('#reduction').className,/warn/);
+  h.ctx.webpDirty=true;
+  assert.deepEqual(summary(),['reduction','—']);
 });

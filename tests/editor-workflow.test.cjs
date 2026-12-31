@@ -30,7 +30,9 @@ test('a short bilingual lead replaces the visual hero title and duplicate guide'
  assert.equal(ctx.copy.ja.lead,'写真を1つのHTMLにまとめられます。');
  assert.equal(ctx.copy.en.lead,'Save your photos in one HTML file.');
  assert.match(html,/<h1 class="brand-name"><span id="brandName">OneFile Album<\/span><\/h1>/);
- assert.match(html,/<h2 class="sr-only" id="heroTitle">OneFile Album<\/h2>/);
+ const headings=Array.from(html.matchAll(/<h[1-6]\b[^>]*>(.*?)<\/h[1-6]>/g),m=>m[1].replace(/<[^>]+>/g,''));
+ assert.equal(headings.filter(text=>text==='OneFile Album').length,1);
+ assert.doesNotMatch(html,/aria-labelledby="heroTitle"/);
  assert.doesNotMatch(html,/class="first-use-guide"|data-i18n="brandMeta"|data-i18n="exportFinishHelp"/);
 });
 test('desktop navigation selects exactly one work panel and exposes current step',()=>{
