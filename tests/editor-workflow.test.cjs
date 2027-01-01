@@ -13,7 +13,7 @@ function harness(mobile=false,withOptimization=false){
  const journey=stages.map(p=>Object.assign(node('journey-'+p),{dataset:{journeyTarget:p}}));
  const body=node('body'),scrolls=[],listeners=new Map(),frames=[];
  const document={body,documentElement:{scrollHeight:600},querySelectorAll(q){return q==='[data-mobile-page-panel]'||q==='.mobile-page-panel'?panels:q==='[data-mobile-tab]'?tabs:q==='[data-journey-target]'?journey:[]},querySelector(q){if(q==='.app-header')return{offsetHeight:66};if(q.startsWith('[data-mobile-page-panel='))return panels.find(x=>q.includes('"'+x.dataset.mobilePagePanel+'"'));return node(q)},createElement(tag){return node('new-'+tag+'-'+Math.random())}};
- const ctx=vm.createContext({document,window:{scrollY:0,scrollTo:x=>scrolls.push(x),addEventListener(type,fn){listeners.set(type,fn)}},innerHeight:900,scrollY:0,requestAnimationFrame(fn){frames.push(fn);return frames.length},$:node,items:[],mobilePage:'add',mobilePageMedia:{matches:mobile},generation:0,albumImportJob:null,mode:'original',webpDirty:false,thumbnailQueueCount:0,thumbnailQueuePromise:Promise.resolve(),firstImageBatchPending:false,converting:false,viewerJob:null,t:x=>x,AppToast:{show(){}},invalidateViewerOutput(){},renderAll(){},updateStatus(){},readyProcessingStatus:()=>'',console});
+ const ctx=vm.createContext({document,window:{scrollY:0,scrollTo:x=>scrolls.push(x),addEventListener(type,fn){listeners.set(type,fn)}},innerHeight:900,scrollY:0,requestAnimationFrame(fn){frames.push(fn);return frames.length},$:node,items:[],mobilePage:'add',mobilePageMedia:{matches:mobile},generation:0,albumEpoch:0,albumImportJob:null,mode:'original',webpDirty:false,thumbnailQueueCount:0,thumbnailQueuePromise:Promise.resolve(),firstImageBatchPending:false,converting:false,viewerJob:null,t:x=>x,AppToast:{show(){}},invalidateViewerOutput(){},renderAll(){},updateStatus(){},readyProcessingStatus:()=>'',console});
  ctx.getProcessingMode=()=>ctx.mode;ctx.isWebpPending=()=>ctx.mode==='webp'&&ctx.webpDirty;
  ctx.addFiles=async files=>{ctx.items.push(...files);return files.length>0};
  for(const name of ['updateJourneyCurrent','setMobilePage','navigateToPhase','renderAddedFeedback','enqueueFiles']){
@@ -121,4 +121,19 @@ test('step 2 and later steps show real labeled thumbnail previews and preparatio
  assert.equal(buttons[2].disabled,true,'a preparing image is named but cannot open an invalid preview');
  assert.ok(buttons[2].children.some(x=>x.textContent==='C.webp'));
  h.ctx.items=[];h.ctx.renderAddedFeedback();assert.equal(h.node('#loadedPhotosPreview').hidden,true);
+});
+
+test('changing WebP settings mid-batch keeps every thumbnail and original exportable',async()=>{
+ const h=harness(),ctx=h.ctx,files=['a','b','c'].map(name=>({name:name+'.png',type:'image/png',size:10}));
+ let entered,finish;
+ const started=new Promise(resolve=>entered=resolve),gate=new Promise(resolve=>finish=resolve);
+ Object.assign(ctx,{nextId:1,sourceImageFormat:()=>true,renderImportError(){},unreadableNames:[],readyProcessingStatus:()=>'',memoryYield:async()=>{},
+  createThumb:async item=>{if(item.file===files[0]){entered();await gate}item.status='ready';item.thumbBlob={};item.outputBlob=item.file;}});
+ vm.runInContext(html.slice(html.indexOf('async function addFiles('),html.indexOf('function openOptimizationAfterImport()')),ctx);
+ vm.runInContext(html.split('\n').find(line=>line.includes('function invalidateConversions(')),ctx);
+ const loading=ctx.enqueueFiles(files);
+ await started;ctx.mode='webp';ctx.invalidateConversions();ctx.mode='original';ctx.invalidateConversions();
+ finish();assert.equal(await loading,true);assert.equal(ctx.thumbnailQueueCount,0);
+ assert.deepEqual(Array.from(ctx.items,x=>x.file),files);
+ assert.ok(ctx.items.every(item=>item.status==='ready'&&item.thumbBlob&&item.outputBlob===item.file));
 });

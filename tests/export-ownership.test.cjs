@@ -11,6 +11,8 @@ let source = fs.readFileSync(process.env.ALBUM_HTML || path.join(__dirname, '../
 if(source.includes('id="self-extract-payload"')){const payload=source.match(/<script id="self-extract-payload" type="application\/octet-stream">([\s\S]*?)<\/script>/)[1];source=require('node:zlib').gunzipSync(Buffer.from(payload,'base64')).toString('utf8');}
 const lines = source.split('\n');
 const tinyPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM1sAAAAASUVORK5CYII=';
+const tinyJpeg = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigD//2Q==';
+const tinyWebp = 'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=';
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
 function item(id, name, chapter='') {
   const file = new Blob([Buffer.from(tinyPng,'base64')], {type:'image/png'}); file.name=name;
@@ -33,13 +35,13 @@ function harness() {
   const refresh=()=>{if(ctx.refreshViewerState)ctx.refreshViewerState();ctx.updateSummary();};
   const ctx=vm.createContext({Blob,Buffer,Map,Set,Date,Promise,console:{error(...v){errors.push(v)},warn(){}},
     items:[item(1,'Alpha.png','First'),item(2,'Beta.png','Second')], mobilePageMedia:{matches:false},mobilePage:'add', selectedIds:new Set(),collapsedChapters:new Set(),
-    generation:0,converting:false,exportBusy:false,webpDirty:false,thumbnailQueueCount:0,viewerJob:null,completionPreviewSnapshot:null,viewerResultSnapshot:null,viewerStatus:'',albumImportJob:null,
+    generation:0,albumEpoch:0,savedAlbumSnapshot:null,converting:false,exportBusy:false,webpDirty:false,thumbnailQueueCount:0,viewerJob:null,completionPreviewSnapshot:null,viewerResultSnapshot:null,viewerStatus:'',albumImportJob:null,
     completionPreviewUrl:'',previewObjectUrl:'',chapterEditId:1,commentEditId:1,language:'en',nextId:3,pointerDrag:null,
     faviconChoice:'album',faviconCustomData:'',settingsKey:'test', $, getProcessingMode:()=>ctx.mode, mode:'original',
     currentFaviconData:()=>ctx.favicon, favicon:'data:image/svg+xml,%3Csvg/%3E', t:key=>key,
     renderAll:refresh,renderList:refresh,renderCard:refresh,renderFaviconPicker:refresh,updateJourneyUi(){},updateStatus(){},readyProcessingStatus:()=>'',
     writeStorage(){},syncDimensionUi(){},syncProcessingModeUi(){},renderAddedFeedback(){},navigateToPhase(page){ctx.lastStage=page;},
-    closeCommentDialog(){},closeChapterDialog(){},AppToast:{show(v){toasts.push(v)}},
+    closeCommentDialog(){},closeChapterDialog(){},AppToast:{show(v){toasts.push(v)},dismiss(){}},
     AppConfirm:{ask:async options=>{confirmations.push(options);return confirm ? confirm.promise : true;}},
     setTimeout(fn,delay){if(delay===0)return setTimeout(fn,0);timers.push(fn);return timers.length;},clearTimeout(){},
     URL:{createObjectURL(blob){const u='blob:test-'+(++nextUrl);urls.set(u,blob);return u;},revokeObjectURL(u){revoked.push(u);urls.delete(u);}},
@@ -47,6 +49,7 @@ function harness() {
       createElement(){return {href:'',download:'',click(){if(ctx.failClick)throw Error('click failed');downloads.push({blob:urls.get(this.href),name:this.download});},remove(){}}}},
     window:{addEventListener(name,fn){$('#window').addEventListener(name,fn)}},
     File:class extends Blob {constructor(parts,name,opts){super(parts,opts);this.name=name;}},
+    readImageDimensions:async()=>[1,1],decodeFile:async()=>({close(){}}), // Pixel decoding is covered in a real browser; this harness controls ownership.
     decodeBase64Bytes:s=>Buffer.from(s,'base64'),
     blobBase64:async blob=>{readCount++;const gate=block;block=null;if(gate)await gate.promise;if(ctx.failRead)throw Error('read failed');return Buffer.from(await blob.arrayBuffer()).toString('base64');}
   });
@@ -250,7 +253,7 @@ test('reject an unsupported or incomplete later entry without replacing any phot
     await h.ctx.importAlbumFile({name:'mixed.html',text:async()=>html});
     assert.equal(h.ctx.items,before);
     assert.equal(h.$('#albumTitle').value,'Synthetic album');
-    assert.equal(h.toasts.at(-1).message,'reeditInvalid');
+    assert.match(h.toasts.at(-1).message,/^reeditInvalid/);
     assert.equal(h.urls.size,0);
     assert.equal(h.$('#exportButton').disabled,false);
   }
@@ -259,7 +262,7 @@ test('reject an unsupported or incomplete later entry without replacing any phot
 test('import retains supported types, the legacy WebP default and only matching extraction extensions', async () => {
   const h=harness();
   const data=[{m:'IMAGE/PNG',e:'html'}, {m:'image/jpeg',e:'jpeg'}, {m:'image/jpeg',e:'png'}, {m:'image/webp'}, {}];
-  const html=savedAlbum(data.map(fields=>({...fields,b:tinyPng,t:tinyPng})));
+  const html=savedAlbum(data.map(fields=>({...fields,b:fields.m==='IMAGE/PNG'?tinyPng:fields.m==='image/jpeg'?tinyJpeg:tinyWebp,t:tinyWebp})));
   await h.ctx.importAlbumFile({name:'formats.html',text:async()=>html});
   assert.equal(await h.ctx.exportViewer(),true);
   const album=await parse(h,h.downloads[0].blob);
@@ -316,6 +319,7 @@ test('large-file approval precedes reading, blocks publishing and can be cancell
 
 test('a late approval cannot read or replace a newer album at the 250 MB boundary', async () => {
   const h=harness(),gate=h.confirm();
+  await h.ctx.exportViewer(); // An unchanged, already-saved album needs no discard confirmation.
   let obsoleteReads=0;
   const pending=h.ctx.importAlbumFile({name:'obsolete.html',size:250*1048576+1,text:async()=>{obsoleteReads++;}});
   const html=savedAlbum([{m:'image/png',b:tinyPng,t:tinyPng}],'Newer');
@@ -344,4 +348,62 @@ test('the size summary distinguishes reductions, increases, unchanged originals 
   assert.match(h.$('#reduction').className,/warn/);
   h.ctx.webpDirty=true;
   assert.deepEqual(summary(),['reduction','—']);
+});
+
+
+test('an unsaved edit survives declining replacement; clean saved and re-opened albums need no discard prompt', async()=>{
+  const h=harness();await h.ctx.exportViewer();
+  const file={name:'album.html',text:()=>h.downloads[0].blob.text()};
+  await h.ctx.previewViewer();
+  await h.ctx.importAlbumFile(file);assert.equal(h.confirmations.length,0);
+  await h.ctx.importAlbumFile(file);assert.equal(h.confirmations.length,0);
+  h.ctx.items[0].comment='Do not lose me';
+  const gate=h.confirm();gate.resolve(false);
+  const before=h.ctx.items;
+  await h.ctx.importAlbumFile(file);
+  assert.equal(h.confirmations.at(-1).title,'replaceEditedTitle');
+  assert.equal(h.ctx.items,before);assert.equal(h.ctx.items[0].comment,'Do not lose me');
+  h.clearConfirm();await h.ctx.importAlbumFile(file);assert.notEqual(h.ctx.items,before);
+  assert.equal(h.ctx.items[0].comment,'Synthetic image');
+});
+
+test('validate full image and thumbnail bytes before confirming replacement',async()=>{
+  const data={m:'image/png',n:'broken.png',b:tinyPng,t:tinyWebp};
+  for(const [field,invalid] of [['b','bm90IGFuIGltYWdl'],['t','bm90IGFuIGltYWdl'],['tm','image/gif'],['tm',null]]){
+    const h=harness(),before=h.ctx.items;
+    await h.ctx.importAlbumFile({name:'broken.html',text:async()=>savedAlbum([{...data,[field]:invalid}])});
+    assert.equal(h.ctx.items,before);assert.equal(h.urls.size,0);
+    assert.equal(h.confirmations.length,0);assert.match(h.toasts.at(-1).message,/broken\.png/);
+  }
+  for(const failDecode of [1,2]){
+    const h=harness(),before=h.ctx.items;let calls=0,closed=0;
+    h.ctx.decodeFile=async()=>{if(++calls===failDecode)throw Error('pixel decode failed');return {close(){closed++}}};
+    await h.ctx.importAlbumFile({name:'broken.html',text:async()=>savedAlbum([data])});
+    assert.equal(h.ctx.items,before);assert.equal(h.confirmations.length,0);assert.equal(h.urls.size,0);
+    assert.equal(closed,calls-1);
+  }
+});
+
+test('legacy browsers that emitted PNG for WebP requests reopen with the correct MIME and extension',async()=>{
+  const h=harness();
+  await h.ctx.importAlbumFile({name:'legacy.html',text:async()=>savedAlbum([{m:'image/webp',e:'webp',b:tinyPng,t:tinyPng}])});
+  assert.equal(h.ctx.items[0].file.type,'image/png');assert.equal(h.ctx.items[0].outputExt,'png');assert.equal(h.ctx.items[0].thumbBlob.type,'image/png');
+});
+
+test('Undo toast releases removed thumbnail URLs on timeout/replacement, but not when Undo is used',async()=>{
+  const h=harness(), c=h.ctx;
+  h.$('#appToast').classList.remove=()=>{};
+  c.clearTimeout=()=>{};
+  vm.runInContext(lines.find(l=>l.includes('const AppToast=(()=>')),c);
+  const toast=c.window.AppToast;
+  for(const result of ['undo','replacement','timeout']){
+    c.items=[item(10,'test.png')];c.items[0].thumbUrl=c.URL.createObjectURL(c.items[0].thumbBlob);
+    const url=c.items[0].thumbUrl;
+    c.removeItem(10);assert.equal(h.urls.has(url),true);
+    if(result==='undo'){
+      h.$('#appToastAction').emit('click');assert.equal(c.items[0].thumbUrl,url);assert.equal(h.urls.has(url),true);
+      c.revokeItemUrls(c.items[0]);
+    }else if(result==='replacement'){toast.show({message:'New notice'});assert.equal(h.urls.has(url),false)}
+    else {h.timers.at(-1)();assert.equal(h.urls.has(url),false)}
+  }
 });
