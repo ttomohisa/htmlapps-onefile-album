@@ -50,6 +50,13 @@ jobs:
         New-Item -ItemType Directory -Force -Path test-results/mobile-help | Out-Null
         node scripts/mobile-help.browser.cjs 2>&1 | Tee-Object -FilePath test-results/mobile-help/results.log
         if ($LASTEXITCODE -ne 0) { throw "Mobile Help browser regression failed." }
+
+    - name: Verify keyboard focus and actual-size pan in the offline album
+      shell: pwsh
+      run: |
+        $env:NODE_PATH = Join-Path $env:RUNNER_TEMP "mobile-help-tests/node_modules"
+        node tests/editor-focus-viewer-pan.browser.cjs dist/index.self-extract.html chromium
+        if ($LASTEXITCODE -ne 0) { throw "Offline album interaction regression failed." }
     - name: Upload mobile Help browser evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
