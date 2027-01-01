@@ -35,13 +35,13 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 
 - Accept multiple JPEG, PNG, and WebP files.
 - Work from `file://` with runtime network disabled.
-- Generate a small WebP thumbnail for every source image.
+- Generate a small thumbnail for every source image (WebP when supported, otherwise PNG). An optional v1 thumbnail MIME field identifies PNG; omission retains the legacy WebP default.
 - Serialize thumbnail preparation across repeated file selections; full-image WebP optimization must not start until the thumbnail queue has settled.
 - Newly added images are immediately exportable using original bytes after thumbnail preparation finishes.
 - Allow a generated OneFile Album HTML to be loaded back into the editor.
 - Re-edit import restores embedded images, chapters, comments, album title, viewer options, favicon, and editor settings when present.
 - Support the stable v1.0.0 generated-album format.
-- Before reading a saved HTML file over 250 MB, show its size and ask whether to continue. Cancelling must leave the album intact. Reject missing image payloads and unsupported full-image MIME types without replacing the current album. Keep the legacy WebP default when the type is omitted and derive a safe extraction extension from the image type.
+- Before reading a saved HTML file over 250 MB, show its size and ask whether to continue. Cancelling must leave the album intact. Validate supported raster signatures and decode each full image and thumbnail before committing a replacement. Any unreadable payload or unsupported declared type leaves the current album intact. Ask before discarding unsaved changes; cancellation preserves the existing album. Keep the legacy WebP default when the type is omitted and derive a safe extraction extension from the image type.
 - Treat titles, file names and comments as text, including when they contain quotes or delimiters from the saved album format.
 
 ### Image storage and optimization
@@ -53,9 +53,9 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Presets: original, 3840, 2560, 1920, 1280 px.
 - Custom maximum long edge accepts integers from 320 through 16384 px and is clamped to that range.
 - WebP quality range: 45–95, default 82.
-- Preserve aspect ratio when resizing.
+- Use displayed dimensions after EXIF orientation, not encoded JPEG dimensions, for thumbnails and full-image resizing. Preserve the aspect ratio for all eight orientations.
 - Process full images sequentially and release decoded resources after each item.
-- Never overlap thumbnail decoding with full-image WebP conversion; optimization waits for all queued thumbnail work before decoding full images.
+- Never overlap thumbnail decoding with full-image WebP conversion; optimization waits for all queued thumbnail work before decoding full images. Changing optimization preferences must not strand partially prepared photo batches.
 - Selecting WebP or changing its settings marks optimization as pending while preserving the ability to export originals after explicit confirmation.
 
 ### Ordering, chapters, and comments
@@ -73,7 +73,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Support chapter dividers and per-image comments.
 - Chapter boundaries remain stable when images cross chapter boundaries; moving a chapter's first image transfers the chapter marker to the next remaining image.
 - Dropping an image before the first image of the first chapter makes it part of that first chapter and does not create an extra chapter.
-- Chapters can be collapsed / expanded in the editing grid and display the number of contained images.
+- Chapters can be collapsed / expanded in the editing grid and display the number of contained images. A keyboard toggle keeps focus on the same chapter or image selection control. When Select all or Clear selection disables itself, focus moves to its enabled counterpart.
 
 ### Album settings and export
 
@@ -102,10 +102,10 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Viewer keyboard help is available in Japanese and English in the info panel. Previously exported albums keep their embedded viewer until re-imported and exported again.
 - Touch swipe navigation while not zoomed. A cancelled pointer cleans up gesture state without changing images, resets pinch geometry, and re-bases a remaining pointer; a completed swipe retains its existing behavior.
 - On wider screens, a focusable divider resizes the thumbnail panel by drag or arrow keys. Keep the preferred width per album and limit it to half of the available width. On narrow screens the thumbnails stay below the photo. The settings switches show explicit On/Off text and expose their state to assistive technology. Settings scroll to the last item and close on a backdrop click. The background can use a blurred copy of the current photo.
-- Zoom buttons, double-click zoom, two-pointer pinch zoom, and one-pointer pan when zoomed. The toolbar slider controls zoom and reflects other zoom actions. Ctrl + wheel over the image stage zooms around the pointer. Plain wheel scroll remains available.
+- Zoom buttons, double-click zoom, two-pointer pinch zoom, and one-pointer pan when zoomed. Actual-size photos remain centered in a viewport-bounded stage. Panning reaches all four corners without moving the navigation buttons outside the stage. The toolbar slider controls zoom and reflects other zoom actions. Ctrl + wheel over the image stage zooms around the pointer. Plain wheel scroll remains available.
 - Fullscreen hides thumbnail navigation and can auto-hide the top control bar until pointer/touch activity.
 - Download / extract the currently displayed full image using the embedded MIME type and extension.
-- Keep-originals extraction must be byte-identical to the source full image.
+- Keep-originals extraction must be byte-identical to the source full image. At actual size, the image can pan to all four edges without moving navigation out of the viewport.
 - Slideshow with configurable 2 / 3 / 5 / 8 / 10 second interval and optional looping.
 - Viewer settings for file-name visibility, chapter visibility, comment visibility, initial fit / actual-size view, image background, thumbnail size, slideshow UI auto-hide, and fullscreen control-bar auto-hide.
 - Viewer preferences use best-effort local browser storage when available.
@@ -120,7 +120,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - UI preferences may be stored locally.
 - Generated viewer performs no external network request.
 - Keep originals preserves source bytes and therefore metadata already present in those bytes.
-- WebP optimization re-encodes full images and does not promise preservation of source EXIF / GPS metadata.
+- Only label output WebP after checking the encoder's returned type. Successfully re-encoded photos do not retain the original EXIF / GPS data; photos kept in their original format can retain it. Keep the fallback count and metadata warning visible at export while those original photos are included.
 
 ## 6. Large-file and memory strategy
 
@@ -129,7 +129,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Product guidance: under 50 MB light; 50–120 MB normal; 120–250 MB caution on phones; above 250 MB split recommended.
 - Grid / thumbnail browsing uses low-resolution thumbnails.
 - Full image payloads are turned into Blob URLs only around the current image.
-- WebP processing runs sequentially and releases temporary bitmap / Canvas resources.
+- WebP processing runs sequentially and releases temporary bitmap / Canvas resources. Dispose of removed images' URLs when their Undo action expires or is replaced, without releasing resources that were restored.
 
 ## 7. UX and accessibility
 
@@ -144,7 +144,7 @@ After at least one image exists, a persistent imported-photo strip shows the loa
 - Controls have visible labels or accessible names and keyboard focus is visible.
 - Saving a comment or an edited chapter restores focus to the corresponding rebuilt action when visible. Per-image removal tries the next surviving image action, then a preceding one. Clear and unavailable item actions prefer the currently selected visible mobile tab, then a visible image file input; this does not change workflow panels. Normal native focus may scroll the destination into view.
 - Focus repair runs only for the initiating action, skips hidden/disconnected/disabled/inert targets, and preserves a newer modal or usable focus owner. Native dialog cancellation and Escape behavior remain unchanged; per-image removal and Clear retain their existing five-second Undo data behavior.
-- Selection state is visually obvious and screen-reader accessible.
+- Selection state is visually obvious and screen-reader accessible. Selecting a card or toggling a chapter with the keyboard keeps focus on the corresponding control.
 - Destructive controls are red and use confirmation for bulk / clear actions.
 - Motion respects `prefers-reduced-motion`.
 - Progress / status uses live regions where appropriate.

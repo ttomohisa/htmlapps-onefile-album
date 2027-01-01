@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.5
+
+- Preserve the displayed orientation and proportions of portrait JPEGs in thumbnails and WebP output. Never label an encoder's PNG fallback as WebP. If a full image stays original, warn before saving that its EXIF and GPS metadata can remain.
+- Finish thumbnail preparation when optimization settings change. Validate a saved album's embedded photos and thumbnails before replacing an edit session, and ask before discarding unsaved changes.
+- Release deleted images' object URLs after Undo is no longer available. Preserve keyboard focus when selecting images or collapsing chapters.
+- Keep the viewer controls on screen and make the whole image reachable when panning at actual size.
+- Check the committed standalone HTML against a fresh build without overwriting it first. Distinguish an unconfigured Pages site from permission and service failures.
+
 ## 1.1.4
 
 - Use the selected language for editor controls, preview frames and unreadable photo lists. Keep one app heading and announce each preview filename once. Point comment help to **More → Settings → Show comments**.

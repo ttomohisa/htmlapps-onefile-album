@@ -34,17 +34,12 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+        run: node ./scripts/check-pages-status.cjs
+
+      - name: Explain skipped Pages deployment
+        if: steps.pages-status.outputs.ready == 'false'
+        shell: pwsh
         run: |
-          gh api "repos/$env:GITHUB_REPOSITORY/pages" --silent 2>$null
-
-          if ($LASTEXITCODE -eq 0) {
-            "ready=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-            Write-Host "GitHub Pages is enabled. The deployment will continue."
-            exit 0
-          }
-
-          "ready=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-
           @"
           ## GitHub Pages is not enabled yet
 
@@ -58,7 +53,6 @@ jobs:
           "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 
           Write-Warning "GitHub Pages is not enabled. Deployment is skipped; see the workflow summary for setup steps."
-          exit 0
 
       - name: Configure GitHub Pages
         if: steps.pages-status.outputs.ready == 'true'

@@ -96,7 +96,9 @@ Keep source in one HTML while it remains understandable. When an app grows subst
 
 `runViewer` owns one export/preview transaction from confirmation through publication. Its frozen snapshot copies output metadata, order, viewer options, filename, and immutable Blob references. Existing source generations plus current snapshot comparisons guard each asynchronous boundary, including callbacks that do not increment the source generation. Rendering and saved-setting commit points invalidate obsolete work and completed previews. Old `finally` blocks release only their matching owner.
 
-The default builder synchronizes `onefile-album.html` from its verified readable output. Custom output builds do not overwrite it. Repository checks run the same dependency-free Node regression suite against source, readable, tracked-root, and gzip-restored HTML, then check artifact parity and JavaScript parsing. Native browser rendering and FileReader/download behavior still require separate interactive verification.
+The default builder synchronizes `onefile-album.html` from its verified readable output. Custom output builds do not overwrite it. Repository checks explicitly build to `dist/index.html` without replacing the tracked download, then compare the release artifacts. Only the build timestamp, About revision/source link, and checkout line endings may differ; stale application content fails validation. Run the default builder to refresh the tracked HTML before committing a source change. The Pages workflow skips deployment only when repository metadata explicitly reports `has_pages: false`; an unavailable API is not evidence that Pages is disabled.
+
+Repository checks run the same dependency-free Node regression suite against source, readable, tracked-root, and gzip-restored HTML, then check artifact parity and JavaScript parsing. Native browser rendering and FileReader/download behavior still require separate interactive verification.
 
 ## Generated viewer navigation
 

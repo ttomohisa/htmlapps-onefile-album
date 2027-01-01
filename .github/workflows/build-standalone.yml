@@ -7,6 +7,10 @@ on:
       - main
     paths:
       - "src/**"
+      - "onefile-album.html"
+      - "LICENSE"
+      - "THIRD_PARTY_NOTICES.md"
+      - ".github/workflows/deploy-pages.yml"
       - "tests/**"
       - "scripts/**"
       - "app.config.json"

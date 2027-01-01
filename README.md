@@ -74,7 +74,7 @@ On mobile, the same five stages are available as fixed bottom tabs: **Add / Opti
 
 Choose **Open saved HTML** in the first stage and select a OneFile Album HTML that you generated earlier. The editor restores the embedded images, chapters, comments, album title, favicon, viewer settings, and supported editor settings, so the HTML itself can act as the saved album format.
 
-For files over 250 MB, the editor asks before reading the whole file into memory. Save any current work first. If you cancel or the album declares an unsupported image type, your current album stays open. Supported photo formats are JPEG, PNG and WebP.
+For files over 250 MB, the editor asks before reading the whole file into memory. Save any current work first. The editor checks that each embedded photo and thumbnail can be decoded, then asks before replacing unsaved edits. Cancelling or opening a damaged or unsupported album leaves your current work intact. Supported photo formats are JPEG, PNG and WebP.
 
 ### Keep originals or optimize with WebP
 
@@ -82,11 +82,11 @@ For files over 250 MB, the editor asks before reading the whole file into memory
 
 **WebP optimization** uses browser-native decoding and Canvas APIs. The default maximum long edge is the original size, with 3840 / 2560 / 1920 / 1280 px presets and validated custom input from 320 to 16384 px. WebP re-encoding does not guarantee preservation of the source EXIF / GPS metadata.
 
-On memory-constrained environments such as Android phones, OneFile Album removes Ultra HDR gain-map data when possible, decodes toward the target size, prefers `OffscreenCanvas`, and retries at progressively smaller pixel budgets. If an image still cannot be converted safely, only that image is kept as its original bytes and album creation continues.
+On memory-constrained environments such as Android phones, OneFile Album removes Ultra HDR gain-map data when possible, decodes toward the target size, prefers `OffscreenCanvas`, and retries at progressively smaller pixel budgets. If an image still cannot be converted safely, only that image is kept as its original bytes and album creation continues. Before sharing, check the warning on the save step: these originals can still contain location and other EXIF data. If **Optimize & create HTML** has to keep originals, it stops at that warning. Choose **Save HTML** explicitly to include them.
 
 ### Selecting and reordering images
 
-- Use the selection control in the upper-right corner of a card to select or clear that image.
+- Use the selection control in the upper-right corner of a card to select or clear that image. With the keyboard, Space toggles selection without moving focus.
 - Use **Select all** or **Clear selection** for bulk selection changes.
 - Drag any non-interactive part of a card to reorder it.
 - If multiple images are selected, dragging one selected card moves the selected group together while preserving relative order.
@@ -106,7 +106,7 @@ The viewer includes:
 - Thumbnail navigation and previous / next buttons
 - Keyboard left / right navigation and Home / End jumps to the first / last search result
 - Touch swipe navigation while not zoomed
-- Zoom buttons, double-click zoom, pinch zoom, and pan while zoomed
+- Zoom buttons, double-click zoom, pinch zoom, and pan to the edges of a zoomed or actual-size photo
 - Fullscreen with optional automatic control-bar hiding
 - Slideshow with 2 / 3 / 5 / 8 / 10 second intervals and optional looping
 - Search across file names, chapter titles, and comments
